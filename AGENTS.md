@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Store application roles in a protected `public.user_roles` table, separate from profiles, and validate privileged access from trusted server/database checks to prevent privilege escalation through editable profile fields or browser storage.
