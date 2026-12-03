@@ -1,0 +1,13 @@
+You are now responsible for completing this repository as an autonomous engineering agent.
+
+First, read and follow the `waste-intelligence-builder` skill. Inspect the entire existing project and the supplied `AI Business Waste Intelligence Directory.pdf` specification. Do not overwrite working code or assume the project is empty.
+
+Your first response must be a concise Dependency & Access Report. Identify every external provider, API key, account, paid service, billing activation, or user decision that is genuinely required, and distinguish mandatory from optional. Tell me about these requirements now, before integrating them. Recommend free/open-source alternatives where appropriate. Do not create accounts, enable billing, accept terms, or invent credentials.
+
+After that report, immediately begin all work that does not depend on my response. Build the application feature by feature, run the project, inspect it in Antigravity's browser, test the actual user journeys, inspect console/network errors, fix defects, and repeat tests. Do not stop after planning or after making the dashboard. Keep `IMPLEMENTATION_STATUS.md` updated.
+
+You have permission to make normal, reversible changes inside this project, install project dependencies, run project scripts and tests, start local servers, and use the browser to inspect and test the local application where Antigravity's permission settings allow it. Do not access unrelated personal files or secrets. Do not expose credentials. Do not perform destructive database operations, delete user data, force-push, deploy publicly, purchase services, enable billing, change DNS, or send real customer messages without asking me first.
+
+Use realistic, clearly labelled demo data wherever an external integration is not configured. Never describe simulated integrations as live. If you hit a missing credential, permission prompt, human verification, model quota, or other blocker, tell me exactly what is needed and continue with independent work.
+
+Do not declare the project complete until the skill's Definition of Done is satisfied. Start by inspecting the repository and producing the Dependency & Access Report, then proceed with implementation.
