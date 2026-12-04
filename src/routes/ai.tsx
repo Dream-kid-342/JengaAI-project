@@ -1,7 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Bot, Info, Send, Sparkles, TrendingUp, UserPlus } from "lucide-react";
+import {
+  Bot,
+  Database,
+  Download,
+  Info,
+  Loader2,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  TrendingUp,
+  UserPlus,
+} from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { toast } from "sonner";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,16 +28,24 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { formatCurrency } from "@/lib/analytics-engine";
+import {
+  buildPlatformKnowledgeBase,
+  exportTrainingJsonl,
+  generateLocalRagAnswer,
+  retrieveRelevantDocs,
+  type RagSearchResult,
+} from "@/ai";
+import { askServerGeminiWithRag } from "@/ai/functions/gemini-rag";
 import { usePlatform } from "@/store/platform-context";
 
 export const Route = createFileRoute("/ai")({
   head: () => ({
     meta: [
-      { title: "AI Intelligence Centre | GreenLedger" },
+      { title: "AI Intelligence & RAG | GreenLedger" },
       {
         name: "description",
         content:
-          "Explainable AI lead scoring, waste stream predictions, ranked recommendations, and data-grounded assistant.",
+          "In-app RAG over Mombasa routes and waste data, Google Gemini Free API integration, and JSONL dataset export.",
       },
     ],
   }),
@@ -35,120 +55,278 @@ export const Route = createFileRoute("/ai")({
 interface ChatMessage {
   role: "user" | "assistant";
   content: string;
+  sources?: RagSearchResult[];
+  mode?: "Gemini + RAG" | "Local RAG";
 }
 
 function AIIntelligencePage() {
-  const { businesses, leads, customers, settings, saveBusinessAsLead } = usePlatform();
+  const {
+    businesses,
+    leads,
+    customers,
+    quotations,
+    routes,
+    saasPlans,
+    saasTenants,
+    settings,
+    saveBusinessAsLead,
+  } = usePlatform();
+
   const [selectedBizId, setSelectedBizId] = useState(businesses[0]?.id ?? "");
   const [chatInput, setChatInput] = useState("");
+  const [loadingReply, setLoadingReply] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
       content:
-        "Hello! I am the GreenLedger Intelligence Assistant. Ask me about top-scoring leads, organic/cardboard opportunities, district waste potential, or pipeline status. All answers are derived strictly from your current dataset.",
+        "Hello! I am the GreenLedger RAG Assistant. I index the entire website, Mombasa collection routes, businesses, leads, customers, quotations, and SaaS plans. Ask me about live truck routes (e.g. 'Where is route MSA-RT-01 moving?'), how the platform works, or waste streams.",
+      mode: "Gemini + RAG",
     },
   ]);
 
-  const selectedBiz = businesses.find((b) => b.id === selectedBizId) ?? businesses[0];
+  const knowledgeDocs = useMemo(
+    () =>
+      buildPlatformKnowledgeBase({
+        businesses,
+        routes,
+        leads,
+        customers,
+        quotations,
+        saasPlans,
+        saasTenants,
+        settings,
+      }),
+    [businesses, routes, leads, customers, quotations, saasPlans, saasTenants, settings],
+  );
 
+  const selectedBiz = businesses.find((b) => b.id === selectedBizId) ?? businesses[0];
   const savedIds = useMemo(() => new Set(leads.map((l) => l.businessId)), [leads]);
 
   const rankedRecommendations = useMemo(
     () =>
       [...businesses]
         .sort((a, b) => b.scoreBreakdown.totalScore - a.scoreBreakdown.totalScore)
-        .slice(0, 5),
+        .slice(0, 4),
     [businesses],
   );
 
-  const answerQuestion = (query: string): string => {
-    const q = query.toLowerCase();
-    const totalWeeklyTons = (
-      businesses.reduce((s, b) => s + b.estimatedWasteKgMid, 0) / 1000
-    ).toFixed(1);
+  const runRagQuery = async (queryText: string) => {
+    const trimmed = queryText.trim();
+    if (!trimmed || loadingReply) return;
 
-    if (q.includes("top") || q.includes("best") || q.includes("recommend")) {
-      const top3 = rankedRecommendations
-        .slice(0, 3)
-        .map(
-          (b, i) =>
-            `${i + 1}. ${b.name} (Score ${b.scoreBreakdown.totalScore}/100, ~${b.estimatedWasteKgMid} kg/wk, ${b.distanceKm} km)`,
-        )
-        .join(" | ");
-      return `Top 3 recommended opportunities based on weighted AI scoring: ${top3}. Note: Waste volumes are category/size model estimates.`;
-    }
-
-    if (q.includes("organic") || q.includes("food")) {
-      const org = [...businesses]
-        .filter((b) =>
-          b.wasteComposition.some((w) => w.stream === "Organic waste" && w.percentage >= 35),
-        )
-        .slice(0, 4);
-      return `Found ${org.length} high-organic businesses (>=35% estimated share): ${org.map((b) => `${b.name} (${b.wasteComposition.find((w) => w.stream === "Organic waste")?.percentage}%)`).join(", ")}.`;
-    }
-
-    if (q.includes("lead") || q.includes("pipeline") || q.includes("convert")) {
-      const neg = leads.filter((l) => l.stage === "Negotiation").length;
-      const high = leads.filter((l) => l.priority === "High").length;
-      return `You currently have ${leads.length} leads in the pipeline (${high} high-priority, ${neg} in Negotiation) and ${customers.length} converted customers. Total estimated weekly potential across ${businesses.length} businesses is ${totalWeeklyTons} metric tons.`;
-    }
-
-    if (q.includes("forecast") || q.includes("volume") || q.includes("total")) {
-      return `Across ${businesses.length} indexed businesses, estimated weekly waste potential is ${totalWeeklyTons} metric tons (~${Math.round((Number(totalWeeklyTons) * 1000) / 7)} kg/day). These figures are demonstration estimates, not verified weighbridge totals.`;
-    }
-
-    return `Based on ${businesses.length} businesses, ${leads.length} leads, and ${customers.length} customers: the highest-scoring prospect is ${rankedRecommendations[0]?.name} (${rankedRecommendations[0]?.scoreBreakdown.totalScore}/100). Try asking about "top leads", "organic waste", "pipeline", or "total forecast".`;
-  };
-
-  const handleSend = () => {
-    const trimmed = chatInput.trim();
-    if (!trimmed) return;
-    const reply = answerQuestion(trimmed);
-    setMessages((prev) => [
-      ...prev,
-      { role: "user", content: trimmed },
-      { role: "assistant", content: reply },
-    ]);
+    const retrieved = retrieveRelevantDocs(trimmed, knowledgeDocs, 5);
+    setMessages((prev) => [...prev, { role: "user", content: trimmed }]);
     setChatInput("");
+    setLoadingReply(true);
+
+    try {
+      const res = await askServerGeminiWithRag({
+        data: { query: trimmed, retrieved },
+      });
+      if (res.ok) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: res.answer,
+            sources: retrieved,
+            mode: "Gemini + RAG",
+          },
+        ]);
+      } else {
+        const localAnswer = generateLocalRagAnswer(trimmed, retrieved);
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: localAnswer,
+            sources: retrieved,
+            mode: "Local RAG",
+          },
+        ]);
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Server Gemini unavailable";
+      toast.info("Using Local RAG fallback", { description: msg });
+      const fallback = generateLocalRagAnswer(trimmed, retrieved);
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content: fallback,
+          sources: retrieved,
+          mode: "Local RAG",
+        },
+      ]);
+    } finally {
+      setLoadingReply(false);
+    }
   };
 
   return (
     <AppShell
-      title="AI Intelligence Centre"
-      subtitle="Transparent lead scoring, waste stream predictions, prioritized recommendations, and data-grounded Q&A."
+      title="AI Intelligence & RAG Centre"
+      subtitle="In-browser RAG over Mombasa routes and waste data, optional Google Gemini Free API, and JSONL training export."
       actions={
-        <Button asChild variant="outline" size="sm" className="h-9">
-          <Link to="/settings">Adjust Scoring Weights</Link>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-9 gap-1.5 text-xs"
+            onClick={() =>
+              exportTrainingJsonl({
+                businesses,
+                routes,
+                leads,
+                customers,
+                quotations,
+                saasPlans,
+                saasTenants,
+                settings,
+              })
+            }
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export Training Dataset (.jsonl)
+          </Button>
+          <Button asChild variant="outline" size="sm" className="h-9 text-xs">
+            <Link to="/settings">Adjust Scoring Weights</Link>
+          </Button>
+        </div>
       }
     >
       <div className="space-y-6">
-        <div className="flex items-start gap-2.5 rounded-lg border border-primary/20 bg-secondary/50 px-4 py-3 text-xs">
-          <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-          <p className="text-muted-foreground">
-            <strong className="text-foreground">Model Transparency:</strong> Scores use configured
-            weights (Type {settings.aiScoringWeights.businessType}%, Size{" "}
-            {settings.aiScoringWeights.businessSize}%, Compatibility{" "}
-            {settings.aiScoringWeights.wasteCompatibility}%, Distance{" "}
-            {settings.aiScoringWeights.distance}%, Potential{" "}
-            {settings.aiScoringWeights.collectionPotential}%). All waste volumes are estimates
-            derived from sector benchmarks and are never presented as verified measurements.
-          </p>
-        </div>
+        {/* RAG + Server .env Gemini Strip */}
+        <Card className="shadow-xs border-primary/20 bg-secondary/20">
+          <CardContent className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs">
+            <div className="flex items-start gap-2.5">
+              <Database className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold text-foreground">
+                  Secure Server Gemini + Local RAG ({knowledgeDocs.length} indexed records)
+                </p>
+                <p className="text-muted-foreground">
+                  Indexes the entire website, Mombasa routes, businesses, leads, customers,
+                  quotations, and SaaS plans. Calls Google Gemini 2.0 Flash via a server function
+                  using <code className="font-mono">GEMINI_API_KEY</code> from{" "}
+                  <code className="font-mono">.env</code> (never exposed in browser code).
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <Badge className="gap-1">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Server .env Secured
+              </Badge>
+            </div>
+          </CardContent>
+        </Card>
 
         <div className="grid gap-6 lg:grid-cols-12">
-          {/* A & B: AI Lead Scoring + Waste Type Prediction */}
-          <Card className="lg:col-span-7 shadow-xs">
+          {/* Conversational RAG Assistant */}
+          <Card className="lg:col-span-6 shadow-xs flex flex-col">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <Bot className="h-4 w-4 text-primary" />
+                Route &amp; Waste RAG Assistant
+              </CardTitle>
+              <CardDescription className="text-xs">
+                Ask about live Mombasa truck routes, stops, ETAs, waste volumes, or leads
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex-1 flex flex-col justify-between gap-3">
+              <div className="h-80 overflow-y-auto space-y-3 rounded-md border border-border bg-muted/30 p-3">
+                {messages.map((m, idx) => (
+                  <div
+                    key={idx}
+                    className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}
+                  >
+                    <div
+                      className={`max-w-[90%] rounded-lg px-3 py-2 text-xs leading-relaxed whitespace-pre-wrap ${
+                        m.role === "user"
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-card border border-border text-foreground"
+                      }`}
+                    >
+                      {m.mode && m.role === "assistant" && (
+                        <Badge variant="outline" className="mb-1.5 text-[10px]">
+                          {m.mode}
+                        </Badge>
+                      )}
+                      <p>{m.content}</p>
+                      {m.sources && m.sources.length > 0 && (
+                        <div className="mt-2 border-t border-border pt-1.5 flex flex-wrap gap-1">
+                          {m.sources.map((s) => (
+                            <Badge key={s.doc.id} variant="secondary" className="text-[10px]">
+                              {s.doc.kind}: {s.doc.title}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                {loadingReply && (
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Retrieving routes &amp; generating answer...
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    "Where is route MSA-RT-01 moving?",
+                    "Which trucks are in Changamwe?",
+                    "Top organic waste businesses?",
+                    "What are the SaaS plans?",
+                  ].map((prompt) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      onClick={() => runRagQuery(prompt)}
+                      className="rounded-full border border-border bg-card px-2.5 py-1 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex gap-2">
+                  <Input
+                    value={chatInput}
+                    onChange={(e) => setChatInput(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && runRagQuery(chatInput)}
+                    placeholder="Ask about Mombasa routes, trucks, waste streams..."
+                    className="h-9 text-xs"
+                  />
+                  <Button
+                    size="sm"
+                    className="h-9 px-3"
+                    disabled={loadingReply}
+                    onClick={() => runRagQuery(chatInput)}
+                  >
+                    <Send className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* AI Lead Scoring & Waste Type Prediction */}
+          <Card className="lg:col-span-6 shadow-xs">
             <CardHeader className="pb-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <CardTitle className="text-base">AI Lead Scoring & Waste Prediction</CardTitle>
+                  <CardTitle className="text-base">
+                    AI Lead Scoring &amp; Waste Prediction
+                  </CardTitle>
                   <CardDescription className="text-xs">
-                    Select a business to inspect factor weights and predicted streams
+                    Select a Mombasa business to inspect factor weights &amp; streams
                   </CardDescription>
                 </div>
                 <Select value={selectedBiz?.id} onValueChange={setSelectedBizId}>
-                  <SelectTrigger className="h-8 w-[240px] text-xs">
+                  <SelectTrigger className="h-8 w-[220px] text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -162,21 +340,21 @@ function AIIntelligencePage() {
               </div>
             </CardHeader>
             {selectedBiz && (
-              <CardContent className="space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-secondary/60 p-3.5">
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between gap-3 rounded-md bg-secondary/60 p-3">
                   <div>
                     <p className="text-sm font-semibold">{selectedBiz.name}</p>
                     <p className="text-xs text-muted-foreground">
                       {selectedBiz.scoreBreakdown.rationale}
                     </p>
                   </div>
-                  <Badge className="text-base px-3 py-1">
+                  <Badge className="text-sm px-2.5 py-0.5 shrink-0">
                     {selectedBiz.scoreBreakdown.totalScore} / 100
                   </Badge>
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2">
-                  <div className="space-y-2.5">
+                  <div className="space-y-2">
                     <p className="text-xs font-semibold">Scoring Factors</p>
                     {[
                       {
@@ -211,7 +389,7 @@ function AIIntelligencePage() {
                   </div>
 
                   <div className="space-y-2">
-                    <p className="text-xs font-semibold">Predicted Weekly Streams (Est. kg)</p>
+                    <p className="text-xs font-semibold">Predicted Weekly Streams (kg)</p>
                     <div className="h-44">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart
@@ -224,7 +402,7 @@ function AIIntelligencePage() {
                           <YAxis
                             type="category"
                             dataKey="stream"
-                            width={105}
+                            width={100}
                             tick={{ fontSize: 10 }}
                           />
                           <Tooltip />
@@ -240,121 +418,28 @@ function AIIntelligencePage() {
                   </div>
                 </div>
 
-                {/* D. AI Business Insights */}
-                <div className="rounded-md border border-border p-3 text-xs space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold flex items-center gap-1.5">
-                      <Sparkles className="h-3.5 w-3.5 text-primary" />
-                      Actionable Business Insights & Assumptions
-                    </span>
-                    <span className="text-[11px] text-muted-foreground">
-                      Recommended: {selectedBiz.recommendedFrequency}
-                    </span>
-                  </div>
-                  <p className="text-muted-foreground">
-                    <strong>Approach:</strong> {selectedBiz.suggestedApproach}
-                  </p>
-                  <ul className="list-disc pl-4 text-[11px] text-muted-foreground space-y-0.5">
-                    {selectedBiz.aiInsights.map((ins, i) => (
-                      <li key={i}>{ins}</li>
-                    ))}
-                    {selectedBiz.scoreBreakdown.assumptions.map((a, i) => (
-                      <li key={`a-${i}`} className="italic">
-                        Assumption: {a}
-                      </li>
-                    ))}
-                  </ul>
+                <div className="flex items-start gap-2 rounded-md border border-border p-2.5 text-[11px] text-muted-foreground">
+                  <Info className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-foreground">Approach:</strong>{" "}
+                    {selectedBiz.suggestedApproach} ({selectedBiz.recommendedFrequency})
+                  </span>
                 </div>
               </CardContent>
             )}
           </Card>
-
-          {/* E. Conversational AI Assistant */}
-          <Card className="lg:col-span-5 shadow-xs flex flex-col">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Bot className="h-4 w-4 text-primary" />
-                AI Intelligence Assistant
-              </CardTitle>
-              <CardDescription className="text-xs">
-                Query your discovered businesses, leads, and waste estimates
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex-1 flex flex-col justify-between gap-3">
-              <div className="h-72 overflow-y-auto space-y-2.5 rounded-md border border-border bg-muted/30 p-3">
-                {messages.map((m, idx) => (
-                  <div
-                    key={idx}
-                    className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
-                  >
-                    <div
-                      className={`max-w-[85%] rounded-lg px-3 py-2 text-xs leading-relaxed ${
-                        m.role === "user"
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-card border border-border text-foreground"
-                      }`}
-                    >
-                      {m.content}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex flex-wrap gap-1.5">
-                  {[
-                    "Top recommended leads?",
-                    "High organic waste businesses?",
-                    "Pipeline conversion status?",
-                  ].map((prompt) => (
-                    <button
-                      key={prompt}
-                      type="button"
-                      onClick={() => {
-                        const reply = answerQuestion(prompt);
-                        setMessages((prev) => [
-                          ...prev,
-                          { role: "user", content: prompt },
-                          { role: "assistant", content: reply },
-                        ]);
-                      }}
-                      className="rounded-full border border-border bg-card px-2.5 py-1 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
-                    >
-                      {prompt}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex gap-2">
-                  <Input
-                    value={chatInput}
-                    onChange={(e) => setChatInput(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && handleSend()}
-                    placeholder="Ask about leads, waste streams, or forecasts..."
-                    className="h-9 text-xs"
-                  />
-                  <Button size="sm" className="h-9 px-3" onClick={handleSend}>
-                    <Send className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
         </div>
 
-        {/* C. Lead Recommendations */}
+        {/* AI-Prioritized Lead Recommendations */}
         <Card className="shadow-xs">
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-primary" />
               AI-Prioritized Lead Recommendations
             </CardTitle>
-            <CardDescription className="text-xs">
-              Highest-potential commercial prospects ranked by waste volume, compatibility, and
-              depot proximity
-            </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               {rankedRecommendations.map((biz) => {
                 const isSaved = savedIds.has(biz.id);
                 return (
@@ -366,17 +451,18 @@ function AIIntelligencePage() {
                       <div className="flex items-start justify-between gap-2">
                         <p className="text-xs font-semibold line-clamp-2">{biz.name}</p>
                         <Badge className="shrink-0 text-[10px]">
+                          <Sparkles className="mr-1 h-3 w-3" />
                           {biz.scoreBreakdown.totalScore}
                         </Badge>
                       </div>
                       <p className="mt-1 text-[11px] text-muted-foreground">
-                        {biz.category} · {biz.distanceKm} km
+                        {biz.district} · {biz.distanceKm} km
                       </p>
                       <p className="mt-2 text-xs font-medium">
                         Est. {biz.estimatedWasteKgMid.toLocaleString()} kg/wk
                       </p>
                       <p className="text-[11px] text-muted-foreground">
-                        ~{formatCurrency(biz.estimatedMonthlyValueUsd, settings.currency)}/mo value
+                        ~{formatCurrency(biz.estimatedMonthlyValueUsd, settings.currency)}/mo
                       </p>
                     </div>
                     <div className="flex gap-1.5">

@@ -1,14 +1,12 @@
 import type {
-  AIScoreBreakdown,
   Business,
   BusinessCategory,
-  BusinessSize,
   Customer,
   Lead,
-  PlatformSettings,
-  WasteCompositionEstimate,
   WasteStream,
 } from "@/types/waste-platform";
+export { computeAIScore, getPriorityFromScore } from "@/ai/models/lead-scoring";
+export { buildWasteForecast } from "@/ai/models/waste-forecasting";
 
 export const WASTE_STREAMS: WasteStream[] = [
   "Organic waste",
@@ -29,97 +27,6 @@ export const BUSINESS_CATEGORIES: BusinessCategory[] = [
   "Corporate Offices",
   "Education",
 ];
-
-const CATEGORY_TYPE_SCORE: Record<BusinessCategory, number> = {
-  "Hospitality & Hotels": 92,
-  "Food & Beverage": 90,
-  "Supermarkets & Retail": 88,
-  Manufacturing: 86,
-  "Logistics & Warehousing": 80,
-  Healthcare: 76,
-  Education: 72,
-  "Corporate Offices": 68,
-};
-
-const SIZE_SCORE: Record<BusinessSize, number> = {
-  "Large (100+)": 95,
-  "Medium (20-99)": 78,
-  "Small (1-19)": 56,
-};
-
-export function computeAIScore(
-  params: {
-    category: BusinessCategory;
-    size: BusinessSize;
-    distanceKm: number;
-    estimatedWasteKgMid: number;
-    wasteComposition: WasteCompositionEstimate[];
-  },
-  weights: PlatformSettings["aiScoringWeights"] = {
-    businessType: 25,
-    businessSize: 15,
-    wasteCompatibility: 30,
-    distance: 15,
-    collectionPotential: 15,
-  },
-): AIScoreBreakdown {
-  const businessTypeScore = CATEGORY_TYPE_SCORE[params.category] ?? 70;
-  const businessSizeScore = SIZE_SCORE[params.size] ?? 65;
-
-  // Waste compatibility: higher share of recyclable + organic streams boosts compatibility
-  const recoverableShare = params.wasteComposition
-    .filter((w) => w.stream !== "General waste")
-    .reduce((acc, w) => acc + w.percentage, 0);
-  const wasteCompatibilityScore = Math.min(100, Math.max(40, Math.round(recoverableShare * 1.08)));
-
-  // Distance score: closer to collection depot scores higher (0km -> 98, 25km -> 42)
-  const distanceScore = Math.min(99, Math.max(35, Math.round(98 - params.distanceKm * 2.2)));
-
-  // Collection potential score based on weekly kg mid-point
-  const collectionPotentialScore = Math.min(
-    99,
-    Math.max(40, Math.round(40 + (params.estimatedWasteKgMid / 3200) * 58)),
-  );
-
-  const weightSum =
-    weights.businessType +
-      weights.businessSize +
-      weights.wasteCompatibility +
-      weights.distance +
-      weights.collectionPotential || 100;
-
-  const totalScore = Math.round(
-    (businessTypeScore * weights.businessType +
-      businessSizeScore * weights.businessSize +
-      wasteCompatibilityScore * weights.wasteCompatibility +
-      distanceScore * weights.distance +
-      collectionPotentialScore * weights.collectionPotential) /
-      weightSum,
-  );
-
-  const topStream = [...params.wasteComposition].sort((a, b) => b.percentage - a.percentage)[0];
-
-  return {
-    businessTypeScore,
-    businessSizeScore,
-    wasteCompatibilityScore,
-    distanceScore,
-    collectionPotentialScore,
-    totalScore,
-    rationale: `Scored ${totalScore}/100 driven by ${params.category.toLowerCase()} waste profile (${topStream?.stream ?? "mixed"} at ${topStream?.percentage ?? 0}%) and ${params.distanceKm.toFixed(1)} km depot proximity.`,
-    assumptions: [
-      `Waste volume estimated from ${params.category} benchmark & ${params.size} headcount band.`,
-      "Recoverable stream split assumes standard commercial sorting compliance.",
-      "Distance calculated straight-line from central collection depot.",
-    ],
-  };
-}
-
-export function getPriorityFromScore(score: number): "High" | "Medium" | "Low" {
-  if (score >= 80) return "High";
-  if (score >= 65) return "Medium";
-  return "Low";
-}
 
 export interface DashboardKPIs {
   totalBusinesses: number;
@@ -262,54 +169,6 @@ export function buildWasteCompositionData(businesses: Business[]) {
     kgPerWeek: Math.round(totals[stream]),
     percentage: Number(((totals[stream] / grandTotal) * 100).toFixed(1)),
   }));
-}
-
-export function buildWasteForecast(
-  businesses: Business[],
-  horizonDays: 7 | 14 | 30 = 14,
-  frequencyMultiplier: number = 1,
-  targetReductionPct: number = 0,
-) {
-  const baseDailyKg = businesses.reduce((acc, b) => acc + b.estimatedWasteKgMid, 0) / 7;
-  const adjustedDailyKg = baseDailyKg * frequencyMultiplier * (1 - targetReductionPct / 100);
-
-  const points: {
-    day: string;
-    historicalKg: number | null;
-    forecastKg: number | null;
-    recyclableKg: number | null;
-  }[] = [];
-
-  // 5 days historical context
-  for (let d = -5; d < 0; d++) {
-    const dt = new Date("2026-12-04T00:00:00Z");
-    dt.setDate(dt.getDate() + d);
-    const wave = 1 + Math.sin(d * 0.9) * 0.08;
-    const val = Math.round(baseDailyKg * wave);
-    points.push({
-      day: dt.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-      historicalKg: val,
-      forecastKg: null,
-      recyclableKg: Math.round(val * 0.68),
-    });
-  }
-
-  // Forecast horizon
-  for (let d = 0; d < horizonDays; d++) {
-    const dt = new Date("2026-12-04T00:00:00Z");
-    dt.setDate(dt.getDate() + d);
-    const weekdayFactor = dt.getDay() === 0 || dt.getDay() === 6 ? 0.86 : 1.05;
-    const trendFactor = 1 + d * 0.004;
-    const forecast = Math.round(adjustedDailyKg * weekdayFactor * trendFactor);
-    points.push({
-      day: dt.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-      historicalKg: d === 0 ? Math.round(baseDailyKg) : null,
-      forecastKg: forecast,
-      recyclableKg: Math.round(forecast * 0.71),
-    });
-  }
-
-  return points;
 }
 
 export function buildCategoryDistribution(businesses: Business[]) {

@@ -1,13 +1,23 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter, rootRouteId } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
-import { INITIAL_BUSINESSES, INITIAL_CUSTOMERS, INITIAL_LEADS } from "@/data/demo-dataset";
+import {
+  DEFAULT_SETTINGS,
+  INITIAL_BUSINESSES,
+  INITIAL_CUSTOMERS,
+  INITIAL_LEADS,
+  INITIAL_QUOTATIONS,
+  INITIAL_ROUTES,
+  INITIAL_SAAS_TENANTS,
+  SAAS_PLANS,
+} from "@/data/demo-dataset";
 import {
   buildWasteCompositionData,
   buildWasteForecast,
   computeAIScore,
   deriveDashboardKPIs,
 } from "@/lib/analytics-engine";
+import { buildPlatformKnowledgeBase, generateLocalRagAnswer, retrieveRelevantDocs } from "@/ai";
 import { routeTree } from "@/routeTree.gen";
 
 describe("App routing", () => {
@@ -77,5 +87,29 @@ describe("Analytics & AI scoring engine", () => {
     const lastBase = baseForecast[baseForecast.length - 1].forecastKg ?? 0;
     const lastReduced = reducedForecast[reducedForecast.length - 1].forecastKg ?? 0;
     expect(lastReduced).toBeLessThan(lastBase);
+  });
+});
+
+describe("Local RAG engine", () => {
+  it("indexes routes and retrieves matching route chunks for route queries", () => {
+    const docs = buildPlatformKnowledgeBase({
+      businesses: INITIAL_BUSINESSES,
+      routes: INITIAL_ROUTES,
+      leads: INITIAL_LEADS,
+      customers: INITIAL_CUSTOMERS,
+      quotations: INITIAL_QUOTATIONS,
+      saasPlans: SAAS_PLANS,
+      saasTenants: INITIAL_SAAS_TENANTS,
+      settings: DEFAULT_SETTINGS,
+    });
+    expect(docs.some((d) => d.kind === "Route")).toBe(true);
+
+    const results = retrieveRelevantDocs("Where is route MSA-RT-01 moving?", docs, 3);
+    expect(results.length).toBeGreaterThan(0);
+    expect(results[0].doc.kind).toBe("Route");
+    expect(results[0].doc.title).toContain("MSA-RT-01");
+
+    const answer = generateLocalRagAnswer("Where is route MSA-RT-01 moving?", results);
+    expect(answer).toContain("MSA-RT-01");
   });
 });
