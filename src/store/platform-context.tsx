@@ -9,6 +9,8 @@ import {
   INITIAL_NOTIFICATIONS,
   INITIAL_QUOTATIONS,
   INITIAL_ROUTES,
+  INITIAL_SAAS_TENANTS,
+  SAAS_PLANS,
   generateScannedBusinesses,
 } from "@/data/demo-dataset";
 import { computeAIScore, getPriorityFromScore } from "@/lib/analytics-engine";
@@ -25,6 +27,9 @@ import type {
   PortalMode,
   Quotation,
   QuotationStatus,
+  SaasPlan,
+  SaasPlanId,
+  SaasTenant,
   WasteRecord,
 } from "@/types/waste-platform";
 
@@ -36,6 +41,8 @@ interface PlatformState {
   activities: ActivityItem[];
   notifications: PlatformNotification[];
   routes: CollectionRoute[];
+  saasPlans: SaasPlan[];
+  saasTenants: SaasTenant[];
   portalMode: PortalMode;
   settings: PlatformSettings;
 }
@@ -61,10 +68,22 @@ interface PlatformContextValue extends PlatformState {
   markNotificationRead: (id: string) => void;
   advanceRouteProgress: (routeId: string) => void;
   setPortalMode: (mode: PortalMode) => void;
+  updateTenantPlan: (tenantId: string, planId: SaasPlanId) => void;
+  updateTenantStatus: (tenantId: string, status: SaasTenant["status"]) => void;
+  createSaasTenant: (tenant: Omit<SaasTenant, "id" | "joinedAt">) => void;
+  onboardCustomer: (input: {
+    businessName: string;
+    district: string;
+    address: string;
+    contactName: string;
+    contactEmail: string;
+    contactPhone: string;
+    monthlyWasteKg: number;
+  }) => Customer;
   resetDemoData: () => void;
 }
 
-const STORAGE_KEY = "greenledger_mombasa_v2";
+const STORAGE_KEY = "greenledger_saas_v5";
 
 const DEFAULT_STATE: PlatformState = {
   businesses: INITIAL_BUSINESSES,
@@ -74,7 +93,9 @@ const DEFAULT_STATE: PlatformState = {
   activities: INITIAL_ACTIVITIES,
   notifications: INITIAL_NOTIFICATIONS,
   routes: INITIAL_ROUTES,
-  portalMode: "admin",
+  saasPlans: SAAS_PLANS,
+  saasTenants: INITIAL_SAAS_TENANTS,
+  portalMode: "client",
   settings: DEFAULT_SETTINGS,
 };
 
@@ -97,6 +118,12 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
           activities: parsed.activities ?? DEFAULT_STATE.activities,
           notifications: parsed.notifications ?? DEFAULT_STATE.notifications,
           routes: parsed.routes ?? DEFAULT_STATE.routes,
+          saasPlans: parsed.saasPlans ?? DEFAULT_STATE.saasPlans,
+          saasTenants: (parsed.saasTenants ?? DEFAULT_STATE.saasTenants).map((t) => ({
+            ...t,
+            locationAddress: t.locationAddress ?? t.city ?? "Mombasa",
+            monthlyWasteKg: t.monthlyWasteKg ?? 0,
+          })),
           portalMode: parsed.portalMode ?? DEFAULT_STATE.portalMode,
           settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) },
         });
@@ -501,6 +528,83 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => ({ ...prev, portalMode: mode }));
   };
 
+  const updateTenantPlan: PlatformContextValue["updateTenantPlan"] = (tenantId, planId) => {
+    setState((prev) => ({
+      ...prev,
+      saasTenants: prev.saasTenants.map((t) =>
+        t.id === tenantId ? { ...t, planId, status: planId === "trial" ? "Trial" : "Active" } : t,
+      ),
+    }));
+    toast.success("Client subscription tier updated");
+  };
+
+  const updateTenantStatus: PlatformContextValue["updateTenantStatus"] = (tenantId, status) => {
+    setState((prev) => ({
+      ...prev,
+      saasTenants: prev.saasTenants.map((t) => (t.id === tenantId ? { ...t, status } : t)),
+    }));
+    toast.success(`Client status set to ${status}`);
+  };
+
+  const createSaasTenant: PlatformContextValue["createSaasTenant"] = (tenantInput) => {
+    const newTenant: SaasTenant = {
+      ...tenantInput,
+      id: `ten-${Date.now()}`,
+      joinedAt: new Date().toISOString().slice(0, 10),
+    };
+    setState((prev) => ({
+      ...prev,
+      saasTenants: [newTenant, ...prev.saasTenants],
+    }));
+    toast.success(`Onboarded client: ${newTenant.companyName}`);
+  };
+
+  const onboardCustomer: PlatformContextValue["onboardCustomer"] = (input) => {
+    const monthlyFeeKes = Math.max(25000, Math.round(input.monthlyWasteKg * 65));
+    const newCust: Customer = {
+      id: `cust-${Date.now()}`,
+      businessId: `biz-${Date.now()}`,
+      name: input.businessName,
+      category: "Food & Beverage",
+      district: input.district,
+      address: input.address,
+      contactName: input.contactName,
+      contactEmail: input.contactEmail,
+      contactPhone: input.contactPhone,
+      status: "Onboarding",
+      accountManager: state.settings.teamMembers[0] ?? "Amina Hassan",
+      onboardedAt: new Date().toISOString(),
+      retentionScore: 90,
+      satisfactionScore: 4.8,
+      agreement: {
+        id: `agr-${Date.now()}`,
+        planName: "Commercial Scheduled Collection",
+        frequency: input.monthlyWasteKg >= 4000 ? "Daily" : "3x Weekly",
+        streams: ["Organic waste", "Paper and cardboard", "Plastic", "General waste"],
+        monthlyFeeUsd: monthlyFeeKes,
+        startDate: new Date().toISOString().slice(0, 10),
+        renewalDate: new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10),
+      },
+      wasteRecords: [
+        {
+          id: `wr-${Date.now()}`,
+          date: new Date().toISOString().slice(0, 10),
+          stream: "Organic waste",
+          collectedKg: Math.round(input.monthlyWasteKg * 0.25),
+          divertedToRecyclingKg: Math.round(input.monthlyWasteKg * 0.18),
+          isVerifiedMeasurement: false,
+        },
+      ],
+      notes: `Self-onboarded via Customer Sign-Up. Est. ${input.monthlyWasteKg.toLocaleString()} kg/month at ${input.address}, ${input.district}.`,
+    };
+    setState((prev) => ({
+      ...prev,
+      customers: [newCust, ...prev.customers],
+    }));
+    toast.success(`Welcome ${newCust.name}! Your Mombasa pickup profile is active.`);
+    return newCust;
+  };
+
   const resetDemoData = () => {
     window.localStorage.removeItem(STORAGE_KEY);
     setState(DEFAULT_STATE);
@@ -527,6 +631,10 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         markNotificationRead,
         advanceRouteProgress,
         setPortalMode,
+        updateTenantPlan,
+        updateTenantStatus,
+        createSaasTenant,
+        onboardCustomer,
         resetDemoData,
       }}
     >

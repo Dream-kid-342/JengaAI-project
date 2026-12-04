@@ -13,6 +13,7 @@ import { routeTree } from "@/routeTree.gen";
 describe("App routing", () => {
   const routesToVerify = [
     "/",
+    "/dashboard",
     "/discovery",
     "/intelligence",
     "/intelligence/biz-01",
@@ -20,10 +21,13 @@ describe("App routing", () => {
     "/ai",
     "/customers",
     "/collection-routes",
+    "/saas-admin",
+    "/customer",
     "/client",
     "/quotations",
     "/reports",
     "/settings",
+    "/login",
   ];
 
   it.each(routesToVerify)(

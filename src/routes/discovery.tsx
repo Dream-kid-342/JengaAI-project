@@ -317,15 +317,6 @@ function DiscoveryPage() {
                 ))}
               </div>
             </div>
-
-            <Button onClick={handleScan} disabled={scanning} className="w-full h-9 text-xs gap-1.5">
-              {scanning ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Compass className="h-3.5 w-3.5" />
-              )}
-              {scanning ? "Scanning..." : "Scan Selected Area"}
-            </Button>
           </CardContent>
         </Card>
 

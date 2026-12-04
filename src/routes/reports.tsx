@@ -3,13 +3,8 @@ import { useMemo, useState } from "react";
 import {
   Area,
   AreaChart,
-  Bar,
-  BarChart,
   CartesianGrid,
-  Cell,
   Legend,
-  Pie,
-  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -42,7 +37,6 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   BUSINESS_CATEGORIES,
-  buildCategoryDistribution,
   buildCollectionOpportunityByDistrict,
   buildWasteCompositionData,
   buildWasteForecast,
@@ -65,8 +59,6 @@ export const Route = createFileRoute("/reports")({
   }),
   component: ReportsPage,
 });
-
-const COLORS = ["#1b4d3e", "#2e7d5b", "#5a9e78", "#8fc1a3", "#c49a3a", "#64748b"];
 
 function ReportsPage() {
   const { businesses, leads, customers, settings } = usePlatform();
@@ -100,10 +92,6 @@ function ReportsPage() {
 
   const composition = useMemo(
     () => buildWasteCompositionData(filteredBusinesses),
-    [filteredBusinesses],
-  );
-  const categoryDist = useMemo(
-    () => buildCategoryDistribution(filteredBusinesses),
     [filteredBusinesses],
   );
   const districtOpps = useMemo(
@@ -356,58 +344,6 @@ function ReportsPage() {
                         connectNulls
                       />
                     </AreaChart>
-                  </ResponsiveContainer>
-                </CardContent>
-              </Card>
-            </div>
-
-            <div className="grid gap-6 lg:grid-cols-2">
-              <Card className="shadow-xs">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-base">Waste Generation by Business Category</CardTitle>
-                </CardHeader>
-                <CardContent className="h-72">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={categoryDist}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                      <XAxis dataKey="shortName" tick={{ fontSize: 11 }} />
-                      <YAxis tick={{ fontSize: 11 }} />
-                      <Tooltip />
-                      <Bar
-                        dataKey="weeklyTons"
-                        name="Est. Tons/Wk"
-                        fill="#1b4d3e"
-                        radius={[4, 4, 0, 0]}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </CardContent>
-              </Card>
-
-              <Card className="shadow-xs">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-base">Waste Distribution by Stream</CardTitle>
-                </CardHeader>
-                <CardContent className="h-72">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={composition}
-                        dataKey="kgPerWeek"
-                        nameKey="name"
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={52}
-                        outerRadius={86}
-                        paddingAngle={2}
-                      >
-                        {composition.map((entry, idx) => (
-                          <Cell key={entry.name} fill={COLORS[idx % COLORS.length]} />
-                        ))}
-                      </Pie>
-                      <Tooltip />
-                      <Legend wrapperStyle={{ fontSize: 11 }} />
-                    </PieChart>
                   </ResponsiveContainer>
                 </CardContent>
               </Card>

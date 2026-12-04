@@ -13,11 +13,15 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AiRouteImport } from './routes/ai'
 import { Route as ClientRouteImport } from './routes/client'
 import { Route as CollectionRoutesRouteImport } from './routes/collection-routes'
+import { Route as CustomerRouteImport } from './routes/customer'
 import { Route as CustomersRouteImport } from './routes/customers'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DiscoveryRouteImport } from './routes/discovery'
 import { Route as LeadsRouteImport } from './routes/leads'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as QuotationsRouteImport } from './routes/quotations'
 import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as SaasAdminRouteImport } from './routes/saas-admin'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as IntelligenceIndexRouteImport } from './routes/intelligence/index'
 import { Route as IntelligenceBusinessIdRouteImport } from './routes/intelligence/$businessId'
@@ -42,9 +46,19 @@ const CollectionRoutesRoute = CollectionRoutesRouteImport.update({
   path: '/collection-routes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CustomerRoute = CustomerRouteImport.update({
+  id: '/customer',
+  path: '/customer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CustomersRoute = CustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DiscoveryRoute = DiscoveryRouteImport.update({
@@ -57,6 +71,11 @@ const LeadsRoute = LeadsRouteImport.update({
   path: '/leads',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const QuotationsRoute = QuotationsRouteImport.update({
   id: '/quotations',
   path: '/quotations',
@@ -65,6 +84,11 @@ const QuotationsRoute = QuotationsRouteImport.update({
 const ReportsRoute = ReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SaasAdminRoute = SaasAdminRouteImport.update({
+  id: '/saas-admin',
+  path: '/saas-admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -88,11 +112,15 @@ export interface FileRoutesByFullPath {
   '/ai': typeof AiRoute
   '/client': typeof ClientRoute
   '/collection-routes': typeof CollectionRoutesRoute
+  '/customer': typeof CustomerRoute
   '/customers': typeof CustomersRoute
+  '/dashboard': typeof DashboardRoute
   '/discovery': typeof DiscoveryRoute
   '/leads': typeof LeadsRoute
+  '/login': typeof LoginRoute
   '/quotations': typeof QuotationsRoute
   '/reports': typeof ReportsRoute
+  '/saas-admin': typeof SaasAdminRoute
   '/settings': typeof SettingsRoute
   '/intelligence/$businessId': typeof IntelligenceBusinessIdRoute
   '/intelligence/': typeof IntelligenceIndexRoute
@@ -102,11 +130,15 @@ export interface FileRoutesByTo {
   '/ai': typeof AiRoute
   '/client': typeof ClientRoute
   '/collection-routes': typeof CollectionRoutesRoute
+  '/customer': typeof CustomerRoute
   '/customers': typeof CustomersRoute
+  '/dashboard': typeof DashboardRoute
   '/discovery': typeof DiscoveryRoute
   '/leads': typeof LeadsRoute
+  '/login': typeof LoginRoute
   '/quotations': typeof QuotationsRoute
   '/reports': typeof ReportsRoute
+  '/saas-admin': typeof SaasAdminRoute
   '/settings': typeof SettingsRoute
   '/intelligence/$businessId': typeof IntelligenceBusinessIdRoute
   '/intelligence': typeof IntelligenceIndexRoute
@@ -117,11 +149,15 @@ export interface FileRoutesById {
   '/ai': typeof AiRoute
   '/client': typeof ClientRoute
   '/collection-routes': typeof CollectionRoutesRoute
+  '/customer': typeof CustomerRoute
   '/customers': typeof CustomersRoute
+  '/dashboard': typeof DashboardRoute
   '/discovery': typeof DiscoveryRoute
   '/leads': typeof LeadsRoute
+  '/login': typeof LoginRoute
   '/quotations': typeof QuotationsRoute
   '/reports': typeof ReportsRoute
+  '/saas-admin': typeof SaasAdminRoute
   '/settings': typeof SettingsRoute
   '/intelligence/$businessId': typeof IntelligenceBusinessIdRoute
   '/intelligence/': typeof IntelligenceIndexRoute
@@ -133,11 +169,15 @@ export interface FileRouteTypes {
     | '/ai'
     | '/client'
     | '/collection-routes'
+    | '/customer'
     | '/customers'
+    | '/dashboard'
     | '/discovery'
     | '/leads'
+    | '/login'
     | '/quotations'
     | '/reports'
+    | '/saas-admin'
     | '/settings'
     | '/intelligence/$businessId'
     | '/intelligence/'
@@ -147,11 +187,15 @@ export interface FileRouteTypes {
     | '/ai'
     | '/client'
     | '/collection-routes'
+    | '/customer'
     | '/customers'
+    | '/dashboard'
     | '/discovery'
     | '/leads'
+    | '/login'
     | '/quotations'
     | '/reports'
+    | '/saas-admin'
     | '/settings'
     | '/intelligence/$businessId'
     | '/intelligence'
@@ -161,11 +205,15 @@ export interface FileRouteTypes {
     | '/ai'
     | '/client'
     | '/collection-routes'
+    | '/customer'
     | '/customers'
+    | '/dashboard'
     | '/discovery'
     | '/leads'
+    | '/login'
     | '/quotations'
     | '/reports'
+    | '/saas-admin'
     | '/settings'
     | '/intelligence/$businessId'
     | '/intelligence/'
@@ -176,11 +224,15 @@ export interface RootRouteChildren {
   AiRoute: typeof AiRoute
   ClientRoute: typeof ClientRoute
   CollectionRoutesRoute: typeof CollectionRoutesRoute
+  CustomerRoute: typeof CustomerRoute
   CustomersRoute: typeof CustomersRoute
+  DashboardRoute: typeof DashboardRoute
   DiscoveryRoute: typeof DiscoveryRoute
   LeadsRoute: typeof LeadsRoute
+  LoginRoute: typeof LoginRoute
   QuotationsRoute: typeof QuotationsRoute
   ReportsRoute: typeof ReportsRoute
+  SaasAdminRoute: typeof SaasAdminRoute
   SettingsRoute: typeof SettingsRoute
   IntelligenceBusinessIdRoute: typeof IntelligenceBusinessIdRoute
   IntelligenceIndexRoute: typeof IntelligenceIndexRoute
@@ -216,11 +268,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CollectionRoutesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/customer': {
+      id: '/customer'
+      path: '/customer'
+      fullPath: '/customer'
+      preLoaderRoute: typeof CustomerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/customers': {
       id: '/customers'
       path: '/customers'
       fullPath: '/customers'
       preLoaderRoute: typeof CustomersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/discovery': {
@@ -237,6 +303,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LeadsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/quotations': {
       id: '/quotations'
       path: '/quotations'
@@ -249,6 +322,13 @@ declare module '@tanstack/react-router' {
       path: '/reports'
       fullPath: '/reports'
       preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/saas-admin': {
+      id: '/saas-admin'
+      path: '/saas-admin'
+      fullPath: '/saas-admin'
+      preLoaderRoute: typeof SaasAdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -280,11 +360,15 @@ const rootRouteChildren: RootRouteChildren = {
   AiRoute: AiRoute,
   ClientRoute: ClientRoute,
   CollectionRoutesRoute: CollectionRoutesRoute,
+  CustomerRoute: CustomerRoute,
   CustomersRoute: CustomersRoute,
+  DashboardRoute: DashboardRoute,
   DiscoveryRoute: DiscoveryRoute,
   LeadsRoute: LeadsRoute,
+  LoginRoute: LoginRoute,
   QuotationsRoute: QuotationsRoute,
   ReportsRoute: ReportsRoute,
+  SaasAdminRoute: SaasAdminRoute,
   SettingsRoute: SettingsRoute,
   IntelligenceBusinessIdRoute: IntelligenceBusinessIdRoute,
   IntelligenceIndexRoute: IntelligenceIndexRoute,

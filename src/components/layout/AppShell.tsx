@@ -1,20 +1,20 @@
 import React, { useMemo, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  ArrowLeftRight,
   BarChart3,
   Bell,
   Building2,
   ChevronLeft,
   ChevronRight,
   Compass,
-  FileSpreadsheet,
   FileText,
   Kanban,
   LayoutDashboard,
+  LogOut,
   Menu,
   Search,
   Settings,
+  ShieldCheck,
   Sparkles,
   Truck,
   Users,
@@ -44,7 +44,7 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: "Dashboard", to: "/", icon: LayoutDashboard },
+  { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
   { label: "Business Discovery", to: "/discovery", icon: Compass },
   {
     label: "Business Intelligence",
@@ -61,8 +61,12 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Settings", to: "/settings", icon: Settings },
 ];
 
-const CLIENT_NAV_ITEMS: NavItem[] = [
-  { label: "Client Portal & Route", to: "/client", icon: Truck },
+const CUSTOMER_NAV_ITEMS: NavItem[] = [
+  { label: "Customer Portal & Route", to: "/customer", icon: Truck },
+];
+
+const SAAS_ADMIN_NAV_ITEMS: NavItem[] = [
+  { label: "SaaS Plans & Clients", to: "/saas-admin", icon: ShieldCheck },
 ];
 
 interface AppShellProps {
@@ -92,18 +96,18 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
     setPortalMode,
   } = usePlatform();
 
-  const isClientRoute = pathname.startsWith("/client");
-  const activeNavItems = isClientRoute ? CLIENT_NAV_ITEMS : NAV_ITEMS;
+  const isCustomerRoute = pathname.startsWith("/customer") || pathname.startsWith("/client");
+  const isSaasAdminRoute = pathname.startsWith("/saas-admin");
+  const activeNavItems = isSaasAdminRoute
+    ? SAAS_ADMIN_NAV_ITEMS
+    : isCustomerRoute
+      ? CUSTOMER_NAV_ITEMS
+      : NAV_ITEMS;
 
-  const handleTogglePortal = (isMobile = false) => {
+  const handleSignOut = (isMobile = false) => {
     if (isMobile) setMobileOpen(false);
-    if (isClientRoute) {
-      setPortalMode("admin");
-      navigate({ to: "/" });
-    } else {
-      setPortalMode("client");
-      navigate({ to: "/client" });
-    }
+    setPortalMode("client");
+    navigate({ to: "/login" });
   };
 
   const unreadCount = notifications.filter((n) => !n.read).length;
@@ -165,7 +169,7 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
   }, [searchQuery, businesses, leads, customers, quotations]);
 
   const isNavActive = (item: NavItem) => {
-    if (item.to === "/") return pathname === "/";
+    if (item.to === "/dashboard") return pathname === "/dashboard";
     if (item.matchPrefix) return pathname.startsWith(item.matchPrefix);
     return pathname === item.to || pathname.startsWith(`${item.to}/`);
   };
@@ -225,35 +229,16 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
 
         {renderNavLinks(false)}
 
-        <div className="border-t border-sidebar-border p-3 space-y-2.5">
-          {!collapsed ? (
-            <div className="rounded-md bg-secondary/70 p-2.5 text-xs">
-              <div className="flex items-center justify-between font-medium text-secondary-foreground">
-                <span>{isClientRoute ? "Client Mode" : "Central Hub"}</span>
-                <span className="h-2 w-2 rounded-full bg-primary" />
-              </div>
-              <p className="mt-1 truncate text-[11px] text-muted-foreground">
-                {settings.depotName}
-              </p>
-            </div>
-          ) : (
-            <div className="flex justify-center" title={settings.depotName}>
-              <FileSpreadsheet className="h-4 w-4 text-primary" />
-            </div>
-          )}
+        <div className="border-t border-sidebar-border p-3">
           <Button
-            variant={isClientRoute ? "default" : "outline"}
+            variant="outline"
             size="sm"
             className={cn("w-full h-8 text-xs gap-1.5", collapsed && "px-0 justify-center")}
-            onClick={() => handleTogglePortal(false)}
-            title={isClientRoute ? "Switch to Admin View" : "Switch to Client View"}
+            onClick={() => handleSignOut(false)}
+            title="Sign Out / Switch Account"
           >
-            <ArrowLeftRight className="h-3.5 w-3.5 shrink-0" />
-            {!collapsed && (
-              <span className="truncate">
-                {isClientRoute ? "Switch to Admin" : "Switch to Client"}
-              </span>
-            )}
+            <LogOut className="h-3.5 w-3.5 shrink-0" />
+            {!collapsed && <span className="truncate">Sign Out</span>}
           </Button>
         </div>
       </aside>
@@ -277,13 +262,13 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
             {renderNavLinks(true)}
             <div className="border-t border-sidebar-border p-3">
               <Button
-                variant={isClientRoute ? "default" : "outline"}
+                variant="outline"
                 size="sm"
                 className="w-full h-9 text-xs gap-1.5"
-                onClick={() => handleTogglePortal(true)}
+                onClick={() => handleSignOut(true)}
               >
-                <ArrowLeftRight className="h-3.5 w-3.5 shrink-0" />
-                <span>{isClientRoute ? "Switch to Admin View" : "Switch to Client View"}</span>
+                <LogOut className="h-3.5 w-3.5 shrink-0" />
+                <span>Sign Out</span>
               </Button>
             </div>
           </aside>
@@ -435,6 +420,9 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
               <DropdownMenuContent align="end" className="w-52">
                 <DropdownMenuLabel className="text-xs">{settings.companyName}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => navigate({ to: "/login" })}>
+                  Sign In / Switch Account
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate({ to: "/settings" })}>
                   Workspace Settings
                 </DropdownMenuItem>

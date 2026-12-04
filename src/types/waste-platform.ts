@@ -23,7 +23,38 @@ export type QuotationStatus = "Draft" | "Sent" | "Accepted" | "Rejected" | "Expi
 
 export type CustomerStatus = "Active" | "Onboarding" | "At Risk" | "Paused";
 
-export type PortalMode = "admin" | "client";
+export type PortalMode = "saas_admin" | "client" | "customer";
+
+export type SaasPlanId = "trial" | "starter" | "pro" | "max";
+
+export interface SaasPlan {
+  id: SaasPlanId;
+  name: string;
+  priceKes: number;
+  billingLabel: string;
+  maxDiscoveredBusinesses: number | "Unlimited";
+  maxFleetRoutes: number | "Unlimited";
+  aiScoringIncluded: boolean;
+  customPdfWatermark: boolean;
+  description: string;
+}
+
+export interface SaasTenant {
+  id: string;
+  companyName: string;
+  city: string;
+  locationAddress: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  monthlyWasteKg: number;
+  planId: SaasPlanId;
+  status: "Active" | "Trial" | "Past Due" | "Suspended";
+  trialEndsAt?: string;
+  activeCustomersCount: number;
+  activeRoutesCount: number;
+  joinedAt: string;
+}
 
 export type RouteStopStatus = "Completed" | "En Route" | "Scheduled";
 
