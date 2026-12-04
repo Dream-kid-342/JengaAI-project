@@ -256,7 +256,7 @@ function AIIntelligencePage() {
                       <p>{m.content}</p>
                       {m.sources && m.sources.length > 0 && (
                         <div className="mt-2 border-t border-border pt-1.5 flex flex-wrap gap-1">
-                          {m.sources.map((s) => (
+                          {m.sources.slice(0, 2).map((s) => (
                             <Badge key={s.doc.id} variant="secondary" className="text-[10px]">
                               {s.doc.kind}: {s.doc.title}
                             </Badge>

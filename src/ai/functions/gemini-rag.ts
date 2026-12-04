@@ -22,9 +22,9 @@ export const askServerGeminiWithRag = createServerFn({ method: "POST" })
       .join("\n");
 
     const prompt = `You are the GreenLedger Mombasa Waste Intelligence AI Assistant.
-Answer the user's question concisely and accurately using ONLY the retrieved context below.
-You understand the entire GreenLedger Mombasa SaaS website, its 3-tier roles (SaaS Admin, Waste Collector Client, End-Business Customer), Mombasa districts, KES pricing, and live collection routes.
-If the context does not contain enough information, state what is missing. Never invent numbers or routes.
+Reply in 2–3 short sentences or up to 3 concise bullet points MAXIMUM.
+Extract ONLY the specific facts, numbers, routes, or materials that directly answer the user's question—never repeat or dump raw context records.
+If the context lacks the answer, say so in 1 short sentence.
 
 RETRIEVED CONTEXT:
 ${contextBlock}
@@ -40,7 +40,7 @@ USER QUESTION: ${data.query}`;
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         generationConfig: {
           temperature: 0.2,
-          maxOutputTokens: 500,
+          maxOutputTokens: 220,
         },
       }),
     });

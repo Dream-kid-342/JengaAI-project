@@ -219,13 +219,19 @@ export function retrieveRelevantDocs(
     .slice(0, topK);
 }
 
-export function generateLocalRagAnswer(query: string, results: RagSearchResult[]): string {
+export function generateLocalRagAnswer(_query: string, results: RagSearchResult[]): string {
   if (results.length === 0) {
-    return "No matching records were found in the local RAG index. Try asking about Mombasa collection routes (e.g. MSA-RT-01, Nyali, Changamwe), top businesses, leads, customers, or SaaS plans.";
+    return "No matching records found. Try asking about a Mombasa route (e.g. MSA-RT-01), district (Nyali, Changamwe), or waste stream.";
   }
 
-  const lines = results.map((r, i) => `${i + 1}. [${r.doc.kind}] ${r.doc.title}: ${r.doc.text}`);
-  return `Based on the top ${results.length} retrieved records from GreenLedger's local RAG index for "${query}":\n\n${lines.join("\n\n")}`;
+  const top = results.slice(0, 2);
+  const bullets = top.map((r) => {
+    const firstSentence = r.doc.text.split(". ")[0] ?? r.doc.text;
+    const compact =
+      firstSentence.length > 150 ? `${firstSentence.slice(0, 147)}...` : firstSentence;
+    return `• ${r.doc.title}: ${compact}`;
+  });
+  return `${bullets.join("\n")}`;
 }
 
 export async function askGeminiWithRag(params: {
