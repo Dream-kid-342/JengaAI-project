@@ -1,24 +1,17 @@
-# JenjaAi-project
+# GreenLedger — AI Business Waste Intelligence Directory
 
-Implement exactly the screenshot and nothing else
+GreenLedger is a commercial B2B waste intelligence platform designed for waste collection operators to discover businesses, evaluate waste generation potential, score and manage leads, forecast collection volumes, manage customer agreements, and generate quotations and reports.
 
-This project was built with [Lovable](https://lovable.dev).
+## Tech Stack
 
-## Build with Lovable
+- **Frontend:** React 19, TypeScript, Vite, TanStack Router / Start, Tailwind CSS v4, shadcn/ui, Recharts, Lucide React, Sonner
+- **Data & Analytics:** Derived KPIs, weighted AI lead scoring, What-If waste forecasting, and `localStorage` persistence with demonstration dataset support.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/e3e77f3d-0497-4592-ab0b-2e04b1e2e1a8).
+## Scripts
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+```bash
+npm run dev      # Start development server
+npm run build    # Production build
+npm test         # Run Vitest unit & routing tests
+npm run lint     # Run ESLint
 ```

@@ -46,12 +46,12 @@ export const Route = createFileRoute("/discovery")({
 
 const DISTRICTS = [
   "All Districts",
-  "Harbour District",
-  "Downtown Core",
-  "Mission Corridor",
-  "South Industrial",
-  "Civic West",
-  "Financial Quarter",
+  "Mombasa CBD",
+  "Nyali",
+  "Changamwe",
+  "Bamburi",
+  "Kisauni",
+  "Likoni",
 ];
 
 function DiscoveryPage() {

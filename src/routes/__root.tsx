@@ -8,10 +8,10 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
+import { GreenLedgerLogo } from "../components/brand/GreenLedgerLogo";
 import { Toaster } from "../components/ui/sonner";
 import { PlatformProvider } from "../store/platform-context";
 
@@ -19,6 +19,9 @@ function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
+        <div className="mb-6 flex justify-center">
+          <GreenLedgerLogo />
+        </div>
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -40,13 +43,13 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
+        <div className="mb-6 flex justify-center">
+          <GreenLedgerLogo />
+        </div>
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
           This page didn't load
         </h1>
@@ -84,20 +87,27 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "GreenLedger — AI Business Waste Intelligence" },
-      { name: "description", content: "Enterprise B2B waste discovery, AI lead scoring, forecasting, and commercial CRM platform." },
+      {
+        name: "description",
+        content:
+          "Enterprise B2B waste discovery, AI lead scoring, forecasting, and commercial CRM platform.",
+      },
       { name: "author", content: "GreenLedger" },
       { property: "og:title", content: "GreenLedger — AI Business Waste Intelligence" },
-      { property: "og:description", content: "Enterprise B2B waste discovery, AI lead scoring, forecasting, and commercial CRM platform." },
+      {
+        property: "og:description",
+        content:
+          "Enterprise B2B waste discovery, AI lead scoring, forecasting, and commercial CRM platform.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/logo.svg", type: "image/svg+xml" },
     ],
   }),
   shellComponent: RootShell,

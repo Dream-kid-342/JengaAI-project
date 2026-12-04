@@ -11,7 +11,6 @@ import {
   FileText,
   Kanban,
   LayoutDashboard,
-  Leaf,
   Menu,
   Search,
   Settings,
@@ -19,6 +18,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { GreenLedgerLogo } from "@/components/brand/GreenLedgerLogo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -187,18 +187,8 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
         )}
       >
         <div className="flex h-14 items-center justify-between border-b border-sidebar-border px-3.5">
-          <Link to="/" className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <Leaf className="h-4 w-4" />
-            </div>
-            {!collapsed && (
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold tracking-tight text-foreground">
-                  GreenLedger
-                </p>
-                <p className="truncate text-[11px] text-muted-foreground">Waste Intelligence</p>
-              </div>
-            )}
+          <Link to="/" className="overflow-hidden">
+            <GreenLedgerLogo showText={!collapsed} />
           </Link>
           <Button
             variant="ghost"
@@ -238,12 +228,7 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
           <div className="fixed inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
           <aside className="relative z-10 flex w-64 flex-col bg-sidebar border-r border-sidebar-border">
             <div className="flex h-14 items-center justify-between border-b border-sidebar-border px-4">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                  <Leaf className="h-4 w-4" />
-                </div>
-                <span className="text-sm font-semibold">GreenLedger</span>
-              </div>
+              <GreenLedgerLogo />
               <Button
                 variant="ghost"
                 size="icon"
@@ -272,6 +257,10 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
             >
               <Menu className="h-5 w-5" />
             </Button>
+
+            <Link to="/" className="lg:hidden shrink-0">
+              <GreenLedgerLogo showText={false} />
+            </Link>
 
             {/* Global Search */}
             <div className="relative w-56 sm:w-80">
@@ -386,11 +375,11 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-9 gap-2 px-2">
                   <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary">
-                    EV
+                    AH
                   </div>
                   <div className="hidden text-left sm:block">
                     <p className="text-xs font-medium leading-none">
-                      {settings.teamMembers[0] ?? "Elena Vance"}
+                      {settings.teamMembers[0] ?? "Amina Hassan"}
                     </p>
                     <p className="text-[10px] text-muted-foreground">Commercial Lead</p>
                   </div>

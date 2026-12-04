@@ -384,6 +384,13 @@ export function buildLeadConversionPerformance(leads: Lead[]) {
   });
 }
 
+export function formatCurrency(amount: number, currency: "KES" | "USD" | "EUR" = "KES"): string {
+  const rounded = Math.round(amount).toLocaleString("en-KE");
+  if (currency === "KES") return `KES ${rounded}`;
+  if (currency === "EUR") return `€${rounded}`;
+  return `$${rounded}`;
+}
+
 export function exportToCsv(filename: string, rows: Record<string, unknown>[]) {
   if (!rows.length) return;
   const headers = Object.keys(rows[0]);

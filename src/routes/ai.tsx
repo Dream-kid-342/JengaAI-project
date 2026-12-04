@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { formatCurrency } from "@/lib/analytics-engine";
 import { usePlatform } from "@/store/platform-context";
 
 export const Route = createFileRoute("/ai")({
@@ -375,7 +376,7 @@ function AIIntelligencePage() {
                         Est. {biz.estimatedWasteKgMid.toLocaleString()} kg/wk
                       </p>
                       <p className="text-[11px] text-muted-foreground">
-                        ~${biz.estimatedMonthlyValueUsd}/mo value
+                        ~{formatCurrency(biz.estimatedMonthlyValueUsd, settings.currency)}/mo value
                       </p>
                     </div>
                     <div className="flex gap-1.5">

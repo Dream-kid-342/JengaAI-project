@@ -17,6 +17,8 @@ import {
 } from "recharts";
 import { Download, Info, Printer, SlidersHorizontal } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
+import { GreenLedgerLogo } from "@/components/brand/GreenLedgerLogo";
+import { OfficialWatermark } from "@/components/brand/OfficialWatermark";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -45,6 +47,7 @@ import {
   buildWasteCompositionData,
   buildWasteForecast,
   exportToCsv,
+  formatCurrency,
 } from "@/lib/analytics-engine";
 import { usePlatform } from "@/store/platform-context";
 import type { BusinessCategory } from "@/types/waste-platform";
@@ -66,7 +69,7 @@ export const Route = createFileRoute("/reports")({
 const COLORS = ["#1b4d3e", "#2e7d5b", "#5a9e78", "#8fc1a3", "#c49a3a", "#64748b"];
 
 function ReportsPage() {
-  const { businesses, leads, customers } = usePlatform();
+  const { businesses, leads, customers, settings } = usePlatform();
 
   // Filters
   const [categoryFilter, setCategoryFilter] = useState<"All" | BusinessCategory>("All");
@@ -113,6 +116,7 @@ function ReportsPage() {
   );
 
   const totalWeeklyKg = filteredBusinesses.reduce((s, b) => s + b.estimatedWasteKgMid, 0);
+  const totalMonthlyKes = filteredBusinesses.reduce((s, b) => s + b.estimatedMonthlyValueUsd, 0);
   const recyclableKg = composition
     .filter((c) => c.name !== "General waste")
     .reduce((s, c) => s + c.kgPerWeek, 0);
@@ -410,61 +414,111 @@ function ReportsPage() {
             </div>
           </TabsContent>
 
-          {/* Tab 2: Dedicated Reporting Centre */}
+          {/* Tab 2: Dedicated Reporting Centre — Client-Ready Receipt / Statement */}
           <TabsContent value="reports" className="space-y-4">
-            <Card className="shadow-xs">
-              <CardHeader className="pb-3">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <CardTitle className="text-base">Executive Report Builder</CardTitle>
-                    <CardDescription className="text-xs">
-                      Generated {new Date("2026-12-04").toLocaleDateString()} · Select report
-                      template to preview and export
-                    </CardDescription>
-                  </div>
-                  <Select
-                    value={reportType}
-                    onValueChange={(v) =>
-                      setReportType(v as "discovery" | "conversion" | "waste" | "geographic")
-                    }
-                  >
-                    <SelectTrigger className="h-8 w-[240px] text-xs">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="waste">Waste Composition & Forecasting</SelectItem>
-                      <SelectItem value="discovery">Business Discovery Performance</SelectItem>
-                      <SelectItem value="conversion">Lead Generation & Conversion</SelectItem>
-                      <SelectItem value="geographic">
-                        Geographic Opportunity Distribution
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid gap-3 sm:grid-cols-3 text-xs">
-                  <div className="rounded-md border border-border p-3">
-                    <p className="text-muted-foreground">Businesses in Scope</p>
-                    <p className="mt-1 text-xl font-bold">{filteredBusinesses.length}</p>
-                  </div>
-                  <div className="rounded-md border border-border p-3">
-                    <p className="text-muted-foreground">Active Leads / Customers</p>
-                    <p className="mt-1 text-xl font-bold">
-                      {leads.length} / {customers.length}
+            <Card className="relative overflow-hidden shadow-sm border-2 border-border bg-card print:border print:shadow-none">
+              <OfficialWatermark
+                label="GREENLEDGER MOMBASA"
+                sublabel={
+                  reportType === "geographic"
+                    ? "GEOGRAPHIC WASTE STATEMENT"
+                    : "OFFICIAL WASTE REPORT"
+                }
+              />
+
+              {/* Receipt / Statement Header */}
+              <CardHeader className="relative z-10 border-b border-dashed border-border pb-5">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <GreenLedgerLogo subtitle="Official Waste Intelligence Statement" />
+                    <p className="text-xs font-medium text-foreground pt-1">
+                      {settings.companyName}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {settings.depotName} · {settings.depotAddress}
                     </p>
                   </div>
-                  <div className="rounded-md border border-border p-3">
-                    <p className="text-muted-foreground">Est. Weekly Tonnage</p>
-                    <p className="mt-1 text-xl font-bold">{(totalWeeklyKg / 1000).toFixed(1)} t</p>
+
+                  <div className="text-right space-y-1">
+                    <Badge className="text-[11px] uppercase tracking-wider">
+                      Statement #RPT-MSA-2026-1204
+                    </Badge>
+                    <p className="text-xs text-muted-foreground pt-1">
+                      Issued:{" "}
+                      {new Date("2026-12-04").toLocaleDateString("en-KE", {
+                        year: "numeric",
+                        month: "short",
+                        day: "numeric",
+                      })}
+                    </p>
+                    <p className="text-xs font-medium text-foreground">
+                      Currency: {settings.currency}
+                    </p>
                   </div>
                 </div>
 
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md bg-muted/50 px-3.5 py-2.5 text-xs">
+                  <div>
+                    <span className="text-muted-foreground">Scope: </span>
+                    <span className="font-semibold">
+                      {districtFilter === "All" ? "All Mombasa Districts" : districtFilter} ·{" "}
+                      {categoryFilter === "All" ? "All Sectors" : categoryFilter}
+                    </span>
+                  </div>
+                  <div className="print:hidden">
+                    <Select
+                      value={reportType}
+                      onValueChange={(v) =>
+                        setReportType(v as "discovery" | "conversion" | "waste" | "geographic")
+                      }
+                    >
+                      <SelectTrigger className="h-8 w-[240px] bg-card text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="waste">Waste Composition & Forecasting</SelectItem>
+                        <SelectItem value="discovery">Business Discovery Performance</SelectItem>
+                        <SelectItem value="conversion">Lead Generation & Conversion</SelectItem>
+                        <SelectItem value="geographic">
+                          Geographic Opportunity Distribution
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </CardHeader>
+
+              <CardContent className="relative z-10 space-y-5 p-6">
+                {/* Summary Receipt Strip */}
+                <div className="grid gap-3 sm:grid-cols-4 text-xs">
+                  <div className="rounded-md border border-border bg-background/80 p-3">
+                    <p className="text-muted-foreground">Businesses in Scope</p>
+                    <p className="mt-1 text-lg font-bold">{filteredBusinesses.length}</p>
+                  </div>
+                  <div className="rounded-md border border-border bg-background/80 p-3">
+                    <p className="text-muted-foreground">Leads / Customers</p>
+                    <p className="mt-1 text-lg font-bold">
+                      {leads.length} / {customers.length}
+                    </p>
+                  </div>
+                  <div className="rounded-md border border-border bg-background/80 p-3">
+                    <p className="text-muted-foreground">Est. Weekly Tonnage</p>
+                    <p className="mt-1 text-lg font-bold">{(totalWeeklyKg / 1000).toFixed(1)} t</p>
+                  </div>
+                  <div className="rounded-md border border-primary/30 bg-secondary/50 p-3">
+                    <p className="text-muted-foreground">Est. Monthly Value</p>
+                    <p className="mt-1 text-lg font-bold text-primary">
+                      {formatCurrency(totalMonthlyKes, settings.currency)}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Itemized Statement Table */}
                 {reportType === "geographic" ? (
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>District</TableHead>
+                        <TableHead>Mombasa District</TableHead>
                         <TableHead>Opportunities</TableHead>
                         <TableHead>Avg. AI Score</TableHead>
                         <TableHead className="text-right">Est. Weekly Tons</TableHead>
@@ -492,6 +546,7 @@ function ReportsPage() {
                         <TableHead>District</TableHead>
                         <TableHead>AI Score</TableHead>
                         <TableHead className="text-right">Est. Weekly kg</TableHead>
+                        <TableHead className="text-right">Est. Monthly Value</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -505,14 +560,42 @@ function ReportsPage() {
                           <TableCell className="text-xs">
                             {b.scoreBreakdown.totalScore}/100
                           </TableCell>
-                          <TableCell className="text-right text-xs font-medium">
+                          <TableCell className="text-right text-xs">
                             {b.estimatedWasteKgMid.toLocaleString()} kg
+                          </TableCell>
+                          <TableCell className="text-right text-xs font-medium">
+                            {formatCurrency(b.estimatedMonthlyValueUsd, settings.currency)}
                           </TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
                   </Table>
                 )}
+
+                {/* Receipt Totals & Official Footer */}
+                <div className="border-t border-dashed border-border pt-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-xs">
+                  <div className="max-w-md space-y-1 text-[11px] text-muted-foreground">
+                    <p className="font-semibold text-foreground">
+                      Verification & Estimate Disclosure
+                    </p>
+                    <p>
+                      Generated by GreenLedger Kenya ({settings.depotName}). Estimated waste
+                      quantities and monthly commercial values are model-derived projections; actual
+                      billing follows weighbridge collection records.
+                    </p>
+                  </div>
+                  <div className="rounded-md border border-border bg-muted/40 px-4 py-2.5 text-right space-y-0.5 shrink-0">
+                    <p className="text-[11px] text-muted-foreground">
+                      Total Est. Weekly Output:{" "}
+                      <span className="font-semibold text-foreground">
+                        {totalWeeklyKg.toLocaleString()} kg
+                      </span>
+                    </p>
+                    <p className="text-sm font-bold text-primary">
+                      Portfolio Value: {formatCurrency(totalMonthlyKes, settings.currency)}/mo
+                    </p>
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>

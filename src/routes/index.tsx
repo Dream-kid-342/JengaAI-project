@@ -50,6 +50,7 @@ import {
   buildWasteCompositionData,
   buildWasteForecast,
   deriveDashboardKPIs,
+  formatCurrency,
 } from "@/lib/analytics-engine";
 import { usePlatform } from "@/store/platform-context";
 
@@ -70,7 +71,7 @@ export const Route = createFileRoute("/")({
 const DONUT_COLORS = ["#1b4d3e", "#2e7d5b", "#5a9e78", "#8fc1a3", "#c49a3a", "#64748b"];
 
 function DashboardPage() {
-  const { businesses, leads, customers, activities } = usePlatform();
+  const { businesses, leads, customers, activities, settings } = usePlatform();
   const [trendRange, setTrendRange] = useState<"7" | "30" | "90" | "180">("30");
   const [forecastHorizon, setForecastHorizon] = useState<"7" | "14" | "30">("14");
 
@@ -520,8 +521,8 @@ function DashboardPage() {
                   <div className="min-w-0 pr-2">
                     <p className="truncate text-xs font-medium">{b.name}</p>
                     <p className="text-[11px] text-muted-foreground">
-                      Est. {b.estimatedWasteKgMid.toLocaleString()} kg/wk · $
-                      {b.estimatedMonthlyValueUsd}/mo
+                      Est. {b.estimatedWasteKgMid.toLocaleString()} kg/wk ·{" "}
+                      {formatCurrency(b.estimatedMonthlyValueUsd, settings.currency)}/mo
                     </p>
                   </div>
                   <ArrowUpRight className="h-4 w-4 shrink-0 text-primary" />
@@ -562,8 +563,8 @@ function DashboardPage() {
               <div className="rounded-md bg-secondary/70 p-2.5 text-xs">
                 <p className="font-medium text-secondary-foreground">Route Density Opportunity</p>
                 <p className="mt-0.5 text-[11px] text-muted-foreground">
-                  Harbour District & Mission Corridor hold {highValueOpps.length} high-score leads
-                  within 3 km of depot.
+                  Nyali & Mombasa CBD hold {highValueOpps.length} high-score leads within 6 km of
+                  Changamwe MRF.
                 </p>
               </div>
               {upcomingFollowUps.map((lead) => (

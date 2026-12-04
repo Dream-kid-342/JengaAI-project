@@ -57,7 +57,7 @@ interface PlatformContextValue extends PlatformState {
   resetDemoData: () => void;
 }
 
-const STORAGE_KEY = "greenledger_platform_v1";
+const STORAGE_KEY = "greenledger_mombasa_v2";
 
 const DEFAULT_STATE: PlatformState = {
   businesses: INITIAL_BUSINESSES,
@@ -165,14 +165,14 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       businessName: biz.name,
       category: biz.category,
       contactName,
-      contactEmail: biz.verifiedEmail ?? `contact@${biz.id}.example`,
-      contactPhone: biz.verifiedPhone ?? "+1 (415) 555-0199",
+      contactEmail: biz.verifiedEmail ?? `contact@${biz.id}.example.ke`,
+      contactPhone: biz.verifiedPhone ?? "+254 712 000 199",
       opportunityScore: biz.scoreBreakdown.totalScore,
       priority: biz.priority,
       estimatedWasteKgPerWeek: biz.estimatedWasteKgMid,
       estimatedMonthlyValueUsd: biz.estimatedMonthlyValueUsd,
       stage: "New",
-      assignedCollector: state.settings.teamMembers[0] ?? "Elena Vance",
+      assignedCollector: state.settings.teamMembers[0] ?? "Amina Hassan",
       createdAt: new Date().toISOString(),
       nextFollowUpAt: new Date(Date.now() + 2 * 86400000).toISOString(),
       notes: `Saved from Business Discovery. AI recommended frequency: ${biz.recommendedFrequency}.`,
@@ -189,7 +189,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
           type: "Note",
           summary: `Added ${biz.name} to Lead Pipeline (Score ${biz.scoreBreakdown.totalScore}/100).`,
           createdAt: new Date().toISOString(),
-          author: state.settings.teamMembers[0] ?? "Elena Vance",
+          author: state.settings.teamMembers[0] ?? "Amina Hassan",
         },
         ...prev.activities,
       ],
@@ -389,7 +389,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
           type: "Quotation",
           summary: `Created quotation ${qt.quoteNumber} for ${qt.businessName}.`,
           createdAt: new Date().toISOString(),
-          author: state.settings.teamMembers[0] ?? "Elena Vance",
+          author: state.settings.teamMembers[0] ?? "Amina Hassan",
         },
         ...prev.activities,
       ],

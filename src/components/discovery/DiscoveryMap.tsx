@@ -39,17 +39,17 @@ export function DiscoveryMap({
   const [dragging, setDragging] = useState(false);
   const dragStart = useRef({ x: 0, y: 0 });
 
-  // Project lat/lng to SVG 800x520 coordinate space centered at depot
+  // Project lat/lng to SVG 800x520 coordinate space centered at Mombasa depot
   const project = (lat: number, lng: number) => {
     const cx = 400;
     const cy = 260;
-    const scale = 6800; // ~1km ≈ 62px
+    const scale = 4200; // ~1km ≈ 38px
     const x = cx + (lng - depotLng) * scale;
     const y = cy - (lat - depotLat) * scale;
     return { x, y };
   };
 
-  const radiusPx = radiusKm * 52;
+  const radiusPx = radiusKm * 38;
   const selectedBusiness = businesses.find((b) => b.id === selectedBusinessId) ?? null;
 
   return (
@@ -135,34 +135,42 @@ export function DiscoveryMap({
             <rect x="-400" y="-400" width="1600" height="1400" fill="#eef3f0" />
             <rect x="-400" y="-400" width="1600" height="1400" fill="url(#cityGrid)" />
 
-            {/* Bay / Harbour Waterfront */}
+            {/* Indian Ocean & Creeks */}
             <path
-              d="M 560 -200 C 610 50, 620 220, 670 540 L 1100 540 L 1100 -200 Z"
+              d="M 590 -200 C 610 60, 620 220, 650 540 L 1100 540 L 1100 -200 Z"
               fill="#dbeafe"
               opacity="0.65"
             />
+            <path
+              d="M 280 420 C 360 390, 440 400, 600 440 L 600 540 L 280 540 Z"
+              fill="#dbeafe"
+              opacity="0.45"
+            />
 
-            {/* Arterial Roads */}
-            <line x1="80" y1="260" x2="640" y2="260" stroke="#cbd5e1" strokeWidth="5" />
-            <line x1="400" y1="20" x2="400" y2="500" stroke="#cbd5e1" strokeWidth="5" />
-            <line x1="160" y1="80" x2="580" y2="440" stroke="#d1dbd6" strokeWidth="3" />
-            <line x1="220" y1="450" x2="560" y2="110" stroke="#d1dbd6" strokeWidth="3" />
+            {/* Arterial Roads (Nairobi Hwy, Malindi Rd, Links Rd, Likoni) */}
+            <line x1="60" y1="180" x2="430" y2="290" stroke="#cbd5e1" strokeWidth="5" />
+            <line x1="400" y1="260" x2="640" y2="60" stroke="#cbd5e1" strokeWidth="5" />
+            <line x1="400" y1="290" x2="390" y2="470" stroke="#d1dbd6" strokeWidth="3.5" />
+            <line x1="450" y1="230" x2="610" y2="180" stroke="#d1dbd6" strokeWidth="3" />
 
-            {/* District Labels */}
-            <text x="485" y="165" fontSize="11" fill="#64748b" fontWeight="600">
-              HARBOUR DISTRICT
+            {/* Mombasa District Labels */}
+            <text x="530" y="195" fontSize="11" fill="#64748b" fontWeight="600">
+              NYALI
             </text>
-            <text x="380" y="210" fontSize="11" fill="#64748b" fontWeight="600">
-              DOWNTOWN CORE
+            <text x="565" y="95" fontSize="11" fill="#64748b" fontWeight="600">
+              BAMBURI
             </text>
-            <text x="330" y="340" fontSize="11" fill="#64748b" fontWeight="600">
-              MISSION CORRIDOR
+            <text x="385" y="335" fontSize="11" fill="#64748b" fontWeight="600">
+              MOMBASA CBD
             </text>
-            <text x="465" y="405" fontSize="11" fill="#64748b" fontWeight="600">
-              SOUTH INDUSTRIAL
+            <text x="190" y="215" fontSize="11" fill="#64748b" fontWeight="600">
+              CHANGAMWE
             </text>
-            <text x="195" y="225" fontSize="11" fill="#64748b" fontWeight="600">
-              CIVIC WEST
+            <text x="445" y="145" fontSize="11" fill="#64748b" fontWeight="600">
+              KISAUNI
+            </text>
+            <text x="355" y="455" fontSize="11" fill="#64748b" fontWeight="600">
+              LIKONI
             </text>
 
             {/* Search Area Boundary Circle */}

@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { FileText, Plus, Printer, Send, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
+import { GreenLedgerLogo } from "@/components/brand/GreenLedgerLogo";
+import { OfficialWatermark } from "@/components/brand/OfficialWatermark";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,7 +33,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { WASTE_STREAMS } from "@/lib/analytics-engine";
+import { WASTE_STREAMS, formatCurrency } from "@/lib/analytics-engine";
 import { usePlatform } from "@/store/platform-context";
 import type {
   CollectionFrequency,
@@ -95,7 +97,7 @@ function QuotationsPage() {
       stream: "Organic waste",
       frequency: "3x Weekly",
       estimatedKgPerMonth: 2400,
-      unitPriceUsd: 850,
+      unitPriceUsd: 95000,
       quantity: 1,
     },
   ]);
@@ -200,7 +202,7 @@ function QuotationsPage() {
                   <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
                     <span>Valid until {q.validUntil}</span>
                     <span className="font-semibold text-foreground">
-                      ${total.toLocaleString(undefined, { maximumFractionDigits: 0 })}/mo
+                      {formatCurrency(total, settings.currency)}/mo
                     </span>
                   </div>
                 </div>
@@ -210,7 +212,13 @@ function QuotationsPage() {
         </Card>
 
         {/* Right Preview */}
-        <Card className="lg:col-span-7 shadow-xs">
+        <Card className="lg:col-span-7 relative overflow-hidden shadow-xs border-2 border-border print:border print:shadow-none">
+          {selectedQuote && (
+            <OfficialWatermark
+              label="GREENLEDGER MOMBASA"
+              sublabel={`QUOTATION · ${selectedQuote.status.toUpperCase()}`}
+            />
+          )}
           {selectedQuote ? (
             (() => {
               const { subtotal, discountAmount, total } = calcQuotationTotals(selectedQuote);
@@ -270,9 +278,9 @@ function QuotationsPage() {
                   </CardHeader>
                   <CardContent className="p-6 space-y-6">
                     <div className="flex flex-wrap justify-between gap-4 text-xs">
-                      <div>
-                        <p className="font-semibold text-foreground">From</p>
-                        <p>{settings.companyName}</p>
+                      <div className="space-y-1.5">
+                        <GreenLedgerLogo subtitle="Commercial Proposal" />
+                        <p className="font-semibold text-foreground pt-1">{settings.companyName}</p>
                         <p className="text-muted-foreground">{settings.depotAddress}</p>
                       </div>
                       <div className="text-right">
@@ -304,7 +312,7 @@ function QuotationsPage() {
                               {li.estimatedKgPerMonth.toLocaleString()} kg
                             </TableCell>
                             <TableCell className="text-right text-xs font-medium">
-                              ${(li.unitPriceUsd * li.quantity).toLocaleString()}
+                              {formatCurrency(li.unitPriceUsd * li.quantity, settings.currency)}
                             </TableCell>
                           </TableRow>
                         ))}
@@ -314,17 +322,19 @@ function QuotationsPage() {
                     <div className="flex flex-col items-end space-y-1 text-xs border-t border-border pt-4">
                       <div className="flex w-56 justify-between">
                         <span className="text-muted-foreground">Subtotal:</span>
-                        <span>${subtotal.toLocaleString()}</span>
+                        <span>{formatCurrency(subtotal, settings.currency)}</span>
                       </div>
                       <div className="flex w-56 justify-between">
                         <span className="text-muted-foreground">
                           Discount ({selectedQuote.discountPercent}%):
                         </span>
-                        <span>-${discountAmount.toLocaleString()}</span>
+                        <span>-{formatCurrency(discountAmount, settings.currency)}</span>
                       </div>
                       <div className="flex w-56 justify-between border-t border-border pt-1.5 text-sm font-bold">
                         <span>Monthly Total:</span>
-                        <span className="text-primary">${total.toLocaleString()}</span>
+                        <span className="text-primary">
+                          {formatCurrency(total, settings.currency)}
+                        </span>
                       </div>
                     </div>
 
@@ -539,7 +549,7 @@ function QuotationsPage() {
             <div className="rounded-md bg-secondary/60 p-3 flex items-center justify-between font-semibold">
               <span>Calculated Monthly Total (after {discountPercent}% discount):</span>
               <span className="text-base text-primary">
-                ${builderTotals.total.toLocaleString()}
+                {formatCurrency(builderTotals.total, settings.currency)}
               </span>
             </div>
           </div>

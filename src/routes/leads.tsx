@@ -49,7 +49,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { BUSINESS_CATEGORIES, exportToCsv } from "@/lib/analytics-engine";
+import { BUSINESS_CATEGORIES, exportToCsv, formatCurrency } from "@/lib/analytics-engine";
 import { usePlatform } from "@/store/platform-context";
 import type {
   ActivityItem,
@@ -107,7 +107,7 @@ function LeadsPage() {
   const [newContactPhone, setNewContactPhone] = useState("");
   const [newEstKg, setNewEstKg] = useState("950");
   const [newScore, setNewScore] = useState("82");
-  const [newOwner, setNewOwner] = useState(settings.teamMembers[0] ?? "Elena Vance");
+  const [newOwner, setNewOwner] = useState(settings.teamMembers[0] ?? "Amina Hassan");
 
   // Activity form in detail sheet
   const [actType, setActType] = useState<ActivityItem["type"]>("Call");
@@ -146,12 +146,12 @@ function LeadsPage() {
       businessName: newBizName.trim(),
       category: newCategory,
       contactName: newContactName.trim(),
-      contactEmail: newContactEmail.trim() || "contact@business.example",
-      contactPhone: newContactPhone.trim() || "+1 (415) 555-0190",
+      contactEmail: newContactEmail.trim() || "contact@business.example.ke",
+      contactPhone: newContactPhone.trim() || "+254 712 000 190",
       opportunityScore: score,
       priority: score >= 80 ? "High" : score >= 65 ? "Medium" : "Low",
       estimatedWasteKgPerWeek: kg,
-      estimatedMonthlyValueUsd: Math.round(kg * 0.95),
+      estimatedMonthlyValueUsd: Math.round(kg * 115),
       stage: "New",
       assignedCollector: newOwner,
       nextFollowUpAt: new Date(Date.now() + 2 * 86400000).toISOString(),
@@ -311,7 +311,7 @@ function LeadsPage() {
                           <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                             <span>Est. {lead.estimatedWasteKgPerWeek} kg/wk</span>
                             <span className="font-medium text-foreground">
-                              ${lead.estimatedMonthlyValueUsd}/mo
+                              {formatCurrency(lead.estimatedMonthlyValueUsd, settings.currency)}/mo
                             </span>
                           </div>
                           <div
@@ -693,7 +693,7 @@ function LeadsPage() {
                 <Input
                   value={newContactPhone}
                   onChange={(e) => setNewContactPhone(e.target.value)}
-                  placeholder="+1 (415)..."
+                  placeholder="+254 712..."
                 />
               </div>
               <div className="space-y-1">

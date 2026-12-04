@@ -184,7 +184,7 @@ export interface PlatformSettings {
   depotLatitude: number;
   depotLongitude: number;
   defaultRadiusKm: number;
-  currency: "USD" | "EUR" | "GBP";
+  currency: "KES" | "USD" | "EUR";
   teamMembers: string[];
   aiScoringWeights: {
     businessType: number;

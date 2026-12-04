@@ -6,8 +6,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { usePlatform } from "@/store/platform-context";
+import type { PlatformSettings } from "@/types/waste-platform";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -30,6 +38,7 @@ function SettingsPage() {
   const [depotName, setDepotName] = useState(settings.depotName);
   const [depotAddress, setDepotAddress] = useState(settings.depotAddress);
   const [defaultRadiusKm, setDefaultRadiusKm] = useState(String(settings.defaultRadiusKm));
+  const [currency, setCurrency] = useState<PlatformSettings["currency"]>(settings.currency);
   const [weights, setWeights] = useState(settings.aiScoringWeights);
   const [demoBanner, setDemoBanner] = useState(settings.demoModeBannerVisible);
   const [newMember, setNewMember] = useState("");
@@ -47,6 +56,7 @@ function SettingsPage() {
       depotName,
       depotAddress,
       defaultRadiusKm: Math.max(1, Number(defaultRadiusKm) || 12),
+      currency,
       aiScoringWeights: weights,
       demoModeBannerVisible: demoBanner,
     });
@@ -85,13 +95,31 @@ function SettingsPage() {
               <Label className="text-xs">Depot Address</Label>
               <Input value={depotAddress} onChange={(e) => setDepotAddress(e.target.value)} />
             </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs">Default Discovery Radius (km)</Label>
-              <Input
-                type="number"
-                value={defaultRadiusKm}
-                onChange={(e) => setDefaultRadiusKm(e.target.value)}
-              />
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label className="text-xs">Default Discovery Radius (km)</Label>
+                <Input
+                  type="number"
+                  value={defaultRadiusKm}
+                  onChange={(e) => setDefaultRadiusKm(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs">Currency</Label>
+                <Select
+                  value={currency}
+                  onValueChange={(v) => setCurrency(v as PlatformSettings["currency"])}
+                >
+                  <SelectTrigger className="h-9 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="KES">KES (Kenyan Shilling)</SelectItem>
+                    <SelectItem value="USD">USD ($)</SelectItem>
+                    <SelectItem value="EUR">EUR (€)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
             <div className="flex items-center justify-between rounded-md border border-border p-3">
               <div>

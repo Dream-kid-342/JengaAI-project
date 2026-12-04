@@ -39,7 +39,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { WASTE_STREAMS } from "@/lib/analytics-engine";
+import { WASTE_STREAMS, formatCurrency } from "@/lib/analytics-engine";
 import { usePlatform } from "@/store/platform-context";
 import type { CustomerStatus, WasteStream } from "@/types/waste-platform";
 
@@ -58,7 +58,7 @@ export const Route = createFileRoute("/customers")({
 });
 
 function CustomersPage() {
-  const { customers, activities, updateCustomer, addCustomerWasteRecord } = usePlatform();
+  const { customers, activities, settings, updateCustomer, addCustomerWasteRecord } = usePlatform();
 
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"All" | CustomerStatus>("All");
@@ -143,7 +143,7 @@ function CustomersPage() {
               <div>
                 <p className="text-xs text-muted-foreground">Monthly Contract Value</p>
                 <p className="mt-1 text-2xl font-bold">
-                  ${customerMetrics.totalMrr.toLocaleString()}
+                  {formatCurrency(customerMetrics.totalMrr, settings.currency)}
                 </p>
               </div>
               <DollarSign className="h-5 w-5 text-primary" />
@@ -229,7 +229,7 @@ function CustomersPage() {
                   <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
                     <span>{cust.agreement.frequency}</span>
                     <span className="font-medium text-foreground">
-                      ${cust.agreement.monthlyFeeUsd.toLocaleString()}/mo
+                      {formatCurrency(cust.agreement.monthlyFeeUsd, settings.currency)}/mo
                     </span>
                   </div>
                 </div>
@@ -276,8 +276,12 @@ function CustomersPage() {
                       <p className="font-semibold">Collection Agreement</p>
                       <p className="text-foreground">{selectedCustomer.agreement.planName}</p>
                       <p className="text-muted-foreground">
-                        Frequency: {selectedCustomer.agreement.frequency} · $
-                        {selectedCustomer.agreement.monthlyFeeUsd}/mo
+                        Frequency: {selectedCustomer.agreement.frequency} ·{" "}
+                        {formatCurrency(
+                          selectedCustomer.agreement.monthlyFeeUsd,
+                          settings.currency,
+                        )}
+                        /mo
                       </p>
                       <p className="text-muted-foreground">
                         Renewal: {selectedCustomer.agreement.renewalDate}

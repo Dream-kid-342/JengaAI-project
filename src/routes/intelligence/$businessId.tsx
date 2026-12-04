@@ -38,6 +38,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { formatCurrency } from "@/lib/analytics-engine";
 import { usePlatform } from "@/store/platform-context";
 import type { ActivityItem } from "@/types/waste-platform";
 
@@ -72,7 +73,7 @@ function BusinessProfilePage() {
   const [contactOpen, setContactOpen] = useState(false);
   const [contactType, setContactType] = useState<ActivityItem["type"]>("Call");
   const [contactSummary, setContactSummary] = useState("");
-  const [contactAuthor, setContactAuthor] = useState(settings.teamMembers[0] ?? "Elena Vance");
+  const [contactAuthor, setContactAuthor] = useState(settings.teamMembers[0] ?? "Amina Hassan");
 
   if (!business) {
     return (
@@ -345,7 +346,7 @@ function BusinessProfilePage() {
                 <div className="rounded-md bg-secondary/60 p-3">
                   <p className="text-[11px] text-muted-foreground">Est. Monthly Value</p>
                   <p className="mt-1 text-base font-bold">
-                    ${business.estimatedMonthlyValueUsd.toLocaleString()}
+                    {formatCurrency(business.estimatedMonthlyValueUsd, settings.currency)}
                   </p>
                 </div>
               </div>
