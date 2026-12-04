@@ -23,6 +23,37 @@ export type QuotationStatus = "Draft" | "Sent" | "Accepted" | "Rejected" | "Expi
 
 export type CustomerStatus = "Active" | "Onboarding" | "At Risk" | "Paused";
 
+export type PortalMode = "admin" | "client";
+
+export type RouteStopStatus = "Completed" | "En Route" | "Scheduled";
+
+export interface RouteStop {
+  id: string;
+  order: number;
+  customerId?: string;
+  locationName: string;
+  district: string;
+  latitude: number;
+  longitude: number;
+  etaTime: string;
+  status: RouteStopStatus;
+  estimatedKg: number;
+}
+
+export interface CollectionRoute {
+  id: string;
+  code: string;
+  name: string;
+  vehiclePlate: string;
+  driverName: string;
+  status: "In Transit" | "Scheduled" | "Completed";
+  fromArea: string;
+  toArea: string;
+  currentSegmentIndex: number; // index of the stop currently En Route
+  progressPercent: number;
+  stops: RouteStop[];
+}
+
 export interface AIScoreBreakdown {
   businessTypeScore: number; // 0-100, weight 25%
   businessSizeScore: number; // 0-100, weight 15%

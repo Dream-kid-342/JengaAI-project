@@ -19,6 +19,8 @@ describe("App routing", () => {
     "/leads",
     "/ai",
     "/customers",
+    "/collection-routes",
+    "/client",
     "/quotations",
     "/reports",
     "/settings",

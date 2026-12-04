@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
+  ArrowLeftRight,
   BarChart3,
   Bell,
   Building2,
@@ -15,6 +16,7 @@ import {
   Search,
   Settings,
   Sparkles,
+  Truck,
   Users,
   X,
 } from "lucide-react";
@@ -53,9 +55,14 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Lead Management", to: "/leads", icon: Kanban },
   { label: "AI Intelligence", to: "/ai", icon: Sparkles },
   { label: "CRM / Customers", to: "/customers", icon: Users },
+  { label: "Collection Routes", to: "/collection-routes", icon: Truck },
   { label: "Quotations", to: "/quotations", icon: FileText },
   { label: "Reports & Analytics", to: "/reports", icon: BarChart3 },
   { label: "Settings", to: "/settings", icon: Settings },
+];
+
+const CLIENT_NAV_ITEMS: NavItem[] = [
+  { label: "Client Portal & Route", to: "/client", icon: Truck },
 ];
 
 interface AppShellProps {
@@ -82,7 +89,22 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
     settings,
     markAllNotificationsRead,
     markNotificationRead,
+    setPortalMode,
   } = usePlatform();
+
+  const isClientRoute = pathname.startsWith("/client");
+  const activeNavItems = isClientRoute ? CLIENT_NAV_ITEMS : NAV_ITEMS;
+
+  const handleTogglePortal = (isMobile = false) => {
+    if (isMobile) setMobileOpen(false);
+    if (isClientRoute) {
+      setPortalMode("admin");
+      navigate({ to: "/" });
+    } else {
+      setPortalMode("client");
+      navigate({ to: "/client" });
+    }
+  };
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
@@ -150,7 +172,7 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
 
   const renderNavLinks = (isMobile = false) => (
     <nav className="flex-1 space-y-1 px-2.5 py-3">
-      {NAV_ITEMS.map((item) => {
+      {activeNavItems.map((item) => {
         const Icon = item.icon;
         const active = isNavActive(item);
         return (
@@ -203,11 +225,11 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
 
         {renderNavLinks(false)}
 
-        <div className="border-t border-sidebar-border p-3">
+        <div className="border-t border-sidebar-border p-3 space-y-2.5">
           {!collapsed ? (
             <div className="rounded-md bg-secondary/70 p-2.5 text-xs">
               <div className="flex items-center justify-between font-medium text-secondary-foreground">
-                <span>Central Hub</span>
+                <span>{isClientRoute ? "Client Mode" : "Central Hub"}</span>
                 <span className="h-2 w-2 rounded-full bg-primary" />
               </div>
               <p className="mt-1 truncate text-[11px] text-muted-foreground">
@@ -219,6 +241,20 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
               <FileSpreadsheet className="h-4 w-4 text-primary" />
             </div>
           )}
+          <Button
+            variant={isClientRoute ? "default" : "outline"}
+            size="sm"
+            className={cn("w-full h-8 text-xs gap-1.5", collapsed && "px-0 justify-center")}
+            onClick={() => handleTogglePortal(false)}
+            title={isClientRoute ? "Switch to Admin View" : "Switch to Client View"}
+          >
+            <ArrowLeftRight className="h-3.5 w-3.5 shrink-0" />
+            {!collapsed && (
+              <span className="truncate">
+                {isClientRoute ? "Switch to Admin" : "Switch to Client"}
+              </span>
+            )}
+          </Button>
         </div>
       </aside>
 
@@ -239,6 +275,17 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
               </Button>
             </div>
             {renderNavLinks(true)}
+            <div className="border-t border-sidebar-border p-3">
+              <Button
+                variant={isClientRoute ? "default" : "outline"}
+                size="sm"
+                className="w-full h-9 text-xs gap-1.5"
+                onClick={() => handleTogglePortal(true)}
+              >
+                <ArrowLeftRight className="h-3.5 w-3.5 shrink-0" />
+                <span>{isClientRoute ? "Switch to Admin View" : "Switch to Client View"}</span>
+              </Button>
+            </div>
           </aside>
         </div>
       )}

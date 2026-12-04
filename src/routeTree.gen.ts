@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AiRouteImport } from './routes/ai'
+import { Route as ClientRouteImport } from './routes/client'
+import { Route as CollectionRoutesRouteImport } from './routes/collection-routes'
 import { Route as CustomersRouteImport } from './routes/customers'
 import { Route as DiscoveryRouteImport } from './routes/discovery'
 import { Route as LeadsRouteImport } from './routes/leads'
@@ -28,6 +30,16 @@ const IndexRoute = IndexRouteImport.update({
 const AiRoute = AiRouteImport.update({
   id: '/ai',
   path: '/ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClientRoute = ClientRouteImport.update({
+  id: '/client',
+  path: '/client',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CollectionRoutesRoute = CollectionRoutesRouteImport.update({
+  id: '/collection-routes',
+  path: '/collection-routes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CustomersRoute = CustomersRouteImport.update({
@@ -74,6 +86,8 @@ const IntelligenceBusinessIdRoute = IntelligenceBusinessIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ai': typeof AiRoute
+  '/client': typeof ClientRoute
+  '/collection-routes': typeof CollectionRoutesRoute
   '/customers': typeof CustomersRoute
   '/discovery': typeof DiscoveryRoute
   '/leads': typeof LeadsRoute
@@ -86,6 +100,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ai': typeof AiRoute
+  '/client': typeof ClientRoute
+  '/collection-routes': typeof CollectionRoutesRoute
   '/customers': typeof CustomersRoute
   '/discovery': typeof DiscoveryRoute
   '/leads': typeof LeadsRoute
@@ -99,6 +115,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/ai': typeof AiRoute
+  '/client': typeof ClientRoute
+  '/collection-routes': typeof CollectionRoutesRoute
   '/customers': typeof CustomersRoute
   '/discovery': typeof DiscoveryRoute
   '/leads': typeof LeadsRoute
@@ -113,6 +131,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/ai'
+    | '/client'
+    | '/collection-routes'
     | '/customers'
     | '/discovery'
     | '/leads'
@@ -125,6 +145,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/ai'
+    | '/client'
+    | '/collection-routes'
     | '/customers'
     | '/discovery'
     | '/leads'
@@ -137,6 +159,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/ai'
+    | '/client'
+    | '/collection-routes'
     | '/customers'
     | '/discovery'
     | '/leads'
@@ -150,6 +174,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AiRoute: typeof AiRoute
+  ClientRoute: typeof ClientRoute
+  CollectionRoutesRoute: typeof CollectionRoutesRoute
   CustomersRoute: typeof CustomersRoute
   DiscoveryRoute: typeof DiscoveryRoute
   LeadsRoute: typeof LeadsRoute
@@ -174,6 +200,20 @@ declare module '@tanstack/react-router' {
       path: '/ai'
       fullPath: '/ai'
       preLoaderRoute: typeof AiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/client': {
+      id: '/client'
+      path: '/client'
+      fullPath: '/client'
+      preLoaderRoute: typeof ClientRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/collection-routes': {
+      id: '/collection-routes'
+      path: '/collection-routes'
+      fullPath: '/collection-routes'
+      preLoaderRoute: typeof CollectionRoutesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/customers': {
@@ -238,6 +278,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AiRoute: AiRoute,
+  ClientRoute: ClientRoute,
+  CollectionRoutesRoute: CollectionRoutesRoute,
   CustomersRoute: CustomersRoute,
   DiscoveryRoute: DiscoveryRoute,
   LeadsRoute: LeadsRoute,

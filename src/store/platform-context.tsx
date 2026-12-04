@@ -8,6 +8,7 @@ import {
   INITIAL_LEADS,
   INITIAL_NOTIFICATIONS,
   INITIAL_QUOTATIONS,
+  INITIAL_ROUTES,
   generateScannedBusinesses,
 } from "@/data/demo-dataset";
 import { computeAIScore, getPriorityFromScore } from "@/lib/analytics-engine";
@@ -15,11 +16,13 @@ import type {
   ActivityItem,
   Business,
   BusinessCategory,
+  CollectionRoute,
   Customer,
   Lead,
   LeadStage,
   PlatformNotification,
   PlatformSettings,
+  PortalMode,
   Quotation,
   QuotationStatus,
   WasteRecord,
@@ -32,6 +35,8 @@ interface PlatformState {
   quotations: Quotation[];
   activities: ActivityItem[];
   notifications: PlatformNotification[];
+  routes: CollectionRoute[];
+  portalMode: PortalMode;
   settings: PlatformSettings;
 }
 
@@ -54,6 +59,8 @@ interface PlatformContextValue extends PlatformState {
   updateSettings: (patch: Partial<PlatformSettings>) => void;
   markAllNotificationsRead: () => void;
   markNotificationRead: (id: string) => void;
+  advanceRouteProgress: (routeId: string) => void;
+  setPortalMode: (mode: PortalMode) => void;
   resetDemoData: () => void;
 }
 
@@ -66,6 +73,8 @@ const DEFAULT_STATE: PlatformState = {
   quotations: INITIAL_QUOTATIONS,
   activities: INITIAL_ACTIVITIES,
   notifications: INITIAL_NOTIFICATIONS,
+  routes: INITIAL_ROUTES,
+  portalMode: "admin",
   settings: DEFAULT_SETTINGS,
 };
 
@@ -87,6 +96,8 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
           quotations: parsed.quotations ?? DEFAULT_STATE.quotations,
           activities: parsed.activities ?? DEFAULT_STATE.activities,
           notifications: parsed.notifications ?? DEFAULT_STATE.notifications,
+          routes: parsed.routes ?? DEFAULT_STATE.routes,
+          portalMode: parsed.portalMode ?? DEFAULT_STATE.portalMode,
           settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) },
         });
       }
@@ -458,6 +469,38 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     }));
   };
 
+  const advanceRouteProgress = (routeId: string) => {
+    setState((prev) => ({
+      ...prev,
+      routes: prev.routes.map((rt) => {
+        if (rt.id !== routeId) return rt;
+        const nextIdx = Math.min(rt.stops.length - 1, rt.currentSegmentIndex + 1);
+        const allDone = rt.currentSegmentIndex >= rt.stops.length - 1;
+        const updatedStops = rt.stops.map((s, idx) => {
+          if (allDone || idx < nextIdx) return { ...s, status: "Completed" as const };
+          if (idx === nextIdx) return { ...s, status: "En Route" as const };
+          return { ...s, status: "Scheduled" as const };
+        });
+        const fromArea = updatedStops[Math.max(0, nextIdx - 1)]?.district ?? rt.fromArea;
+        const toArea = updatedStops[nextIdx]?.district ?? rt.toArea;
+        return {
+          ...rt,
+          status: allDone ? "Completed" : "In Transit",
+          currentSegmentIndex: nextIdx,
+          fromArea,
+          toArea,
+          progressPercent: allDone ? 100 : Math.round(((nextIdx + 0.5) / rt.stops.length) * 100),
+          stops: updatedStops,
+        };
+      }),
+    }));
+    toast.success("Route movement updated");
+  };
+
+  const setPortalMode = (mode: PortalMode) => {
+    setState((prev) => ({ ...prev, portalMode: mode }));
+  };
+
   const resetDemoData = () => {
     window.localStorage.removeItem(STORAGE_KEY);
     setState(DEFAULT_STATE);
@@ -482,6 +525,8 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         updateSettings,
         markAllNotificationsRead,
         markNotificationRead,
+        advanceRouteProgress,
+        setPortalMode,
         resetDemoData,
       }}
     >
