@@ -3,6 +3,7 @@ import type { RagSearchResult } from "@/ai/rag/rag-engine";
 
 interface ServerRagInput {
   query: string;
+  localDraft: string;
   retrieved: RagSearchResult[];
   portfolioSummary?: string;
 }
@@ -22,12 +23,17 @@ export const askServerGeminiWithRag = createServerFn({ method: "POST" })
       .map((r, i) => `[${i + 1}] (${r.doc.kind}) ${r.doc.title}: ${r.doc.text}`)
       .join("\n");
 
-    const prompt = `You are the Green Intelligence Mombasa Waste AI Assistant (powered by Google Gemini).
-You are in full control of answering the user's question concisely in 2–4 short sentences or up to 3 concise bullets.
-When asked about a lead or business, always include: (1) waste types/materials offered, (2) estimated weight (kg/wk and kg/month), and (3) estimated monthly KES cost/value.
-Extract ONLY the relevant facts from the context below—never dump raw records.
+    const prompt = `You are the Green Intelligence Mombasa AI Assistant (powered by Google Gemini).
+Review the USER QUESTION, the LOCAL AI DRAFT ANSWER, and the RETRIEVED CONTEXT below.
+Your job: refine and return ONLY the exact, direct answer to the user's question in 1–3 concise sentences or bullets.
+- Strip out any unrelated details from the Local AI draft.
+- If the user asks about a business/lead's waste types, weight, or cost, state only those specific figures clearly in kg and KES.
+- Never dump raw records or extra commentary.
 
-${data.portfolioSummary ? `PLATFORM SUMMARY:\n${data.portfolioSummary}\n\n` : ""}RETRIEVED CONTEXT:
+${data.portfolioSummary ? `PLATFORM SUMMARY:\n${data.portfolioSummary}\n\n` : ""}LOCAL AI DRAFT ANSWER:
+${data.localDraft}
+
+RETRIEVED CONTEXT:
 ${contextBlock}
 
 USER QUESTION: ${data.query}`;

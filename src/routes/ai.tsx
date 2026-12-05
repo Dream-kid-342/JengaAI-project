@@ -120,6 +120,7 @@ function AIIntelligencePage() {
     if (!trimmed || loadingReply) return;
 
     const retrieved = retrieveRelevantDocs(trimmed, knowledgeDocs, 5);
+    const localDraft = generateLocalRagAnswer(trimmed, retrieved);
     const portfolioSummary = `Businesses: ${businesses.length}, Leads: ${leads.length}, Customers: ${customers.length}, Routes: ${routes.map((r) => `${r.code} (${r.fromArea} -> ${r.toArea})`).join(", ")}.`;
     setMessages((prev) => [...prev, { role: "user", content: trimmed }]);
     setChatInput("");
@@ -127,7 +128,7 @@ function AIIntelligencePage() {
 
     try {
       const res = await askServerGeminiWithRag({
-        data: { query: trimmed, retrieved, portfolioSummary },
+        data: { query: trimmed, localDraft, retrieved, portfolioSummary },
       });
       if (res.ok) {
         setMessages((prev) => [
@@ -140,12 +141,11 @@ function AIIntelligencePage() {
           },
         ]);
       } else {
-        const localAnswer = generateLocalRagAnswer(trimmed, retrieved);
         setMessages((prev) => [
           ...prev,
           {
             role: "assistant",
-            content: localAnswer,
+            content: localDraft,
             sources: retrieved,
             mode: "Local RAG",
           },
@@ -154,12 +154,11 @@ function AIIntelligencePage() {
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Server Gemini unavailable";
       toast.info("Using Local RAG fallback", { description: msg });
-      const fallback = generateLocalRagAnswer(trimmed, retrieved);
       setMessages((prev) => [
         ...prev,
         {
           role: "assistant",
-          content: fallback,
+          content: localDraft,
           sources: retrieved,
           mode: "Local RAG",
         },
