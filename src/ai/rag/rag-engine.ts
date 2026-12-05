@@ -182,7 +182,11 @@ export function retrieveRelevantDocs(
     const docTokens = new Set(tokenize(haystack));
     let score = 0;
 
+    const titleTokens = tokenize(doc.title);
     for (const qt of qTokens) {
+      if (titleTokens.includes(qt)) {
+        score += 3;
+      }
       if (docTokens.has(qt)) {
         score += 2;
       } else if (haystack.includes(qt)) {
@@ -196,7 +200,7 @@ export function retrieveRelevantDocs(
         lowerQuery.includes("app") ||
         lowerQuery.includes("page") ||
         lowerQuery.includes("how") ||
-        lowerQuery.includes("Green Intelligence")) &&
+        lowerQuery.includes("green intelligence")) &&
       doc.kind === "Website"
     ) {
       score += 4;
@@ -227,19 +231,49 @@ export function retrieveRelevantDocs(
     .slice(0, topK);
 }
 
-export function generateLocalRagAnswer(_query: string, results: RagSearchResult[]): string {
+export function generateLocalRagAnswer(query: string, results: RagSearchResult[]): string {
   if (results.length === 0) {
-    return "No matching records found. Try asking about a Mombasa route (e.g. MSA-RT-01), district (Nyali, Changamwe), or waste stream.";
+    return "No matching records found. Try asking about a Mombasa route (e.g. MSA-RT-01), business (e.g. Nyali Reef), or waste stream.";
   }
 
-  const top = results.slice(0, 2);
-  const bullets = top.map((r) => {
-    const firstSentence = r.doc.text.split(". ")[0] ?? r.doc.text;
-    const compact =
-      firstSentence.length > 150 ? `${firstSentence.slice(0, 147)}...` : firstSentence;
-    return `• ${r.doc.title}: ${compact}`;
-  });
-  return `${bullets.join("\n")}`;
+  const lower = query.toLowerCase();
+  const primary = results[0].doc;
+  const sentences = primary.text
+    .split(". ")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const wantsWasteOrCost =
+    lower.includes("waste") ||
+    lower.includes("produce") ||
+    lower.includes("material") ||
+    lower.includes("stream") ||
+    lower.includes("weight") ||
+    lower.includes("kg") ||
+    lower.includes("cost") ||
+    lower.includes("price") ||
+    lower.includes("kes");
+
+  if (wantsWasteOrCost) {
+    const matched = sentences.filter((s) => {
+      const sl = s.toLowerCase();
+      return (
+        sl.includes("streams:") ||
+        sl.includes("waste types") ||
+        sl.includes("est. weekly waste") ||
+        sl.includes("est. weight") ||
+        sl.includes("frequency") ||
+        sl.includes("monthly value") ||
+        sl.includes("monthly cost")
+      );
+    });
+    if (matched.length > 0) {
+      return `${primary.title}:\n• ${matched.join("\n• ")}`;
+    }
+  }
+
+  // Otherwise return the top record's key sentences concisely (up to 3 sentences)
+  return `${primary.title}:\n• ${sentences.slice(0, 3).join("\n• ")}`;
 }
 
 export async function askGeminiWithRag(params: {

@@ -141,6 +141,9 @@ function AIIntelligencePage() {
           },
         ]);
       } else {
+        toast.warning("Gemini API unavailable — using Local RAG", {
+          description: res.reason,
+        });
         setMessages((prev) => [
           ...prev,
           {
