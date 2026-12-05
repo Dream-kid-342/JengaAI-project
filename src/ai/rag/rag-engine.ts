@@ -293,7 +293,7 @@ Always distinguish estimated waste quantities from verified weighbridge measurem
 RETRIEVED CONTEXT:
 ${contextBlock}`;
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(params.apiKey.trim())}`;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(params.apiKey.trim())}`;
 
   const response = await fetch(endpoint, {
     method: "POST",
@@ -308,6 +308,7 @@ ${contextBlock}`;
       generationConfig: {
         temperature: 0.2,
         maxOutputTokens: 450,
+        thinkingConfig: { thinkingBudget: 0 },
       },
     }),
   });

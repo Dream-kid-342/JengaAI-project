@@ -38,7 +38,7 @@ ${contextBlock}
 
 USER QUESTION: ${data.query}`;
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
 
     const response = await fetch(endpoint, {
       method: "POST",
@@ -48,6 +48,7 @@ USER QUESTION: ${data.query}`;
         generationConfig: {
           temperature: 0.2,
           maxOutputTokens: 280,
+          thinkingConfig: { thinkingBudget: 0 },
         },
       }),
     });
