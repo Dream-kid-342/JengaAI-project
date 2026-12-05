@@ -45,11 +45,11 @@ import type { SaasPlanId, SaasTenant } from "@/types/waste-platform";
 export const Route = createFileRoute("/saas-admin")({
   head: () => ({
     meta: [
-      { title: "SaaS Admin & Plans | GreenLedger" },
+      { title: "SaaS Admin & Plans | Green Intelligence" },
       {
         name: "description",
         content:
-          "Platform owner console for managing GreenLedger subscription tiers and waste collection company clients.",
+          "Platform owner console for managing Green Intelligence subscription tiers and waste collection company clients.",
       },
     ],
   }),
@@ -117,7 +117,7 @@ function SaasAdminPage() {
   return (
     <AppShell
       title="SaaS Platform Admin"
-      subtitle="Manage GreenLedger subscription plans and onboarded waste-collection company clients."
+      subtitle="Manage Green Intelligence subscription plans and onboarded waste-collection company clients."
       actions={
         <Button size="sm" className="h-9 gap-1.5" onClick={() => setOnboardOpen(true)}>
           <Plus className="h-4 w-4" />
@@ -310,7 +310,7 @@ function SaasAdminPage() {
           <DialogHeader>
             <DialogTitle>Onboard Waste Company Client</DialogTitle>
             <DialogDescription>
-              Create a new subscribing waste-collection organization on GreenLedger.
+              Create a new subscribing waste-collection organization on Green Intelligence.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 py-2 text-xs">

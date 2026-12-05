@@ -46,7 +46,7 @@ import { usePlatform } from "@/store/platform-context";
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
     meta: [
-      { title: "Dashboard | GreenLedger Mombasa" },
+      { title: "Dashboard | Green Intelligence Mombasa" },
       {
         name: "description",
         content:

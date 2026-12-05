@@ -46,7 +46,7 @@ import type { CustomerStatus, WasteStream } from "@/types/waste-platform";
 export const Route = createFileRoute("/customers")({
   head: () => ({
     meta: [
-      { title: "CRM & Customers | GreenLedger" },
+      { title: "CRM & Customers | Green Intelligence" },
       {
         name: "description",
         content:

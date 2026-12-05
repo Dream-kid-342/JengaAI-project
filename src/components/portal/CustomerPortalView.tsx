@@ -120,7 +120,7 @@ export function CustomerPortalView() {
 
           {/* Client-Ready Watermarked Receipt / Statement */}
           <Card className="relative overflow-hidden border-2 border-border bg-card shadow-sm print:border print:shadow-none">
-            <OfficialWatermark label="GREENLEDGER MOMBASA" sublabel="CLIENT SERVICE RECEIPT" />
+            <OfficialWatermark label="Green Intelligence MOMBASA" sublabel="CLIENT SERVICE RECEIPT" />
             <CardHeader className="relative z-10 border-b border-dashed border-border pb-4">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1">

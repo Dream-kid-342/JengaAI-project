@@ -83,7 +83,7 @@ interface PlatformContextValue extends PlatformState {
   resetDemoData: () => void;
 }
 
-const STORAGE_KEY = "greenledger_saas_v5";
+const STORAGE_KEY = "Green Intelligence_saas_v5";
 
 const DEFAULT_STATE: PlatformState = {
   businesses: INITIAL_BUSINESSES,

@@ -20,7 +20,7 @@ import type { BusinessCategory } from "@/types/waste-platform";
 export const Route = createFileRoute("/intelligence/")({
   head: () => ({
     meta: [
-      { title: "Business Intelligence Directory | GreenLedger" },
+      { title: "Business Intelligence Directory | Green Intelligence" },
       {
         name: "description",
         content:

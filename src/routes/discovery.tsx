@@ -33,7 +33,7 @@ import type { BusinessCategory, BusinessSize, WasteStream } from "@/types/waste-
 export const Route = createFileRoute("/discovery")({
   head: () => ({
     meta: [
-      { title: "Business Discovery | GreenLedger" },
+      { title: "Business Discovery | Green Intelligence" },
       {
         name: "description",
         content:

@@ -78,8 +78,8 @@ export function buildPlatformKnowledgeBase(input: KnowledgeBaseInput): RagDocume
   docs.push({
     id: "rag-website-overview",
     kind: "Website",
-    title: "GreenLedger Mombasa SaaS Platform Overview",
-    text: `GreenLedger Mombasa is a 3-tier B2B Waste Intelligence SaaS priced in KES. Tier 1: SaaS Platform Admin (/saas-admin) manages 4 plans (1 Month Free Trial, Starter Tier KES 15,000/mo, Pro Tier KES 45,000/mo, Max Tier KES 95,000/mo) and subscribing waste-company clients. Tier 2: Waste Collector Clients (/dashboard, /discovery, /leads, /collection-routes, /customers, /quotations, /ai, /reports, /settings) discover Mombasa businesses across Nyali, Changamwe, Mombasa CBD, Bamburi, Kisauni, and Likoni, score leads 0-100, track fleet routes, and export watermarked PDF receipts. Tier 3: End-Business Customers (/customer) track their waste material streams (Organic, Paper & cardboard, Plastic, Glass, Metal, General) and download official PDF service receipts. Sign In & Sign Up onboarding is at /login, and the SaaS Home Page is at /.`,
+    title: "Green Intelligence Mombasa SaaS Platform Overview",
+    text: `Green Intelligence Mombasa is a 3-tier B2B Waste Intelligence SaaS priced in KES. Tier 1: SaaS Platform Admin (/saas-admin) manages 4 plans (1 Month Free Trial, Starter Tier KES 15,000/mo, Pro Tier KES 45,000/mo, Max Tier KES 95,000/mo) and subscribing waste-company clients. Tier 2: Waste Collector Clients (/dashboard, /discovery, /leads, /collection-routes, /customers, /quotations, /ai, /reports, /settings) discover Mombasa businesses across Nyali, Changamwe, Mombasa CBD, Bamburi, Kisauni, and Likoni, score leads 0-100, track fleet routes, and export watermarked PDF receipts. Tier 3: End-Business Customers (/customer) track their waste material streams (Organic, Paper & cardboard, Plastic, Glass, Metal, General) and download official PDF service receipts. Sign In & Sign Up onboarding is at /login, and the SaaS Home Page is at /.`,
   });
 
   for (const rt of input.routes) {
@@ -110,11 +110,19 @@ export function buildPlatformKnowledgeBase(input: KnowledgeBaseInput): RagDocume
   }
 
   for (const l of input.leads) {
+    const biz = input.businesses.find((b) => b.id === l.businessId);
+    const wasteSplit = biz
+      ? biz.wasteComposition
+          .map((w) => `${w.stream} ${w.percentage}% (${w.estimatedKgPerWeek} kg/wk)`)
+          .join(", ")
+      : "Mixed commercial waste";
+    const monthlyKg = Math.round(l.estimatedWasteKgPerWeek * 4.3);
+    const freq = biz?.recommendedFrequency ?? "3x Weekly";
     docs.push({
       id: `rag-${l.id}`,
       kind: "Lead",
       title: `Lead: ${l.businessName} (${l.stage})`,
-      text: `Lead for ${l.businessName}, stage ${l.stage}, priority ${l.priority}, score ${l.opportunityScore}/100, contact ${l.contactName} (${l.contactPhone}), assigned to ${l.assignedCollector}, est. ${l.estimatedWasteKgPerWeek} kg/wk, value ${formatCurrency(l.estimatedMonthlyValueUsd, currency)}/mo. Notes: ${l.notes}`,
+      text: `Lead for ${l.businessName} (${biz?.district ?? "Mombasa"}), stage ${l.stage}, priority ${l.priority}, score ${l.opportunityScore}/100, contact ${l.contactName} (${l.contactPhone}). Waste types offered: ${wasteSplit}. Est. weight: ${l.estimatedWasteKgPerWeek} kg/wk (~${monthlyKg.toLocaleString()} kg/month). Recommended frequency: ${freq}. Est. monthly cost/value: ${formatCurrency(l.estimatedMonthlyValueUsd, currency)}/mo. Notes: ${l.notes}`,
     });
   }
 
@@ -145,7 +153,7 @@ export function buildPlatformKnowledgeBase(input: KnowledgeBaseInput): RagDocume
       id: `rag-plan-${p.id}`,
       kind: "SaaS Plan",
       title: `Plan: ${p.name}`,
-      text: `GreenLedger SaaS Plan ${p.name}: ${p.billingLabel}, up to ${p.maxDiscoveredBusinesses} businesses, ${p.maxFleetRoutes} fleet routes. ${p.description}`,
+      text: `Green Intelligence SaaS Plan ${p.name}: ${p.billingLabel}, up to ${p.maxDiscoveredBusinesses} businesses, ${p.maxFleetRoutes} fleet routes. ${p.description}`,
     });
   }
 
@@ -188,7 +196,7 @@ export function retrieveRelevantDocs(
         lowerQuery.includes("app") ||
         lowerQuery.includes("page") ||
         lowerQuery.includes("how") ||
-        lowerQuery.includes("greenledger")) &&
+        lowerQuery.includes("Green Intelligence")) &&
       doc.kind === "Website"
     ) {
       score += 4;
@@ -243,7 +251,7 @@ export async function askGeminiWithRag(params: {
     .map((r, i) => `[${i + 1}] (${r.doc.kind}) ${r.doc.title}: ${r.doc.text}`)
     .join("\n");
 
-  const systemInstruction = `You are the GreenLedger Mombasa Waste Intelligence AI Assistant.
+  const systemInstruction = `You are the Green Intelligence Mombasa Waste Intelligence AI Assistant.
 Answer the user's question concisely using ONLY the retrieved context below.
 If the context does not contain enough information, state clearly what is missing. Never invent numbers or routes.
 Always distinguish estimated waste quantities from verified weighbridge measurements.
@@ -292,7 +300,7 @@ export function exportTrainingJsonl(input: KnowledgeBaseInput) {
       messages: [
         {
           role: "system",
-          content: "You are GreenLedger Mombasa Waste Intelligence Assistant.",
+          content: "You are Green Intelligence Mombasa Waste Intelligence Assistant.",
         },
         {
           role: "user",
@@ -312,7 +320,7 @@ export function exportTrainingJsonl(input: KnowledgeBaseInput) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "greenledger-mombasa-rag-training.jsonl";
+  link.download = "Green Intelligence-mombasa-rag-training.jsonl";
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

@@ -4,6 +4,7 @@ import type { RagSearchResult } from "@/ai/rag/rag-engine";
 interface ServerRagInput {
   query: string;
   retrieved: RagSearchResult[];
+  portfolioSummary?: string;
 }
 
 export const askServerGeminiWithRag = createServerFn({ method: "POST" })
@@ -21,12 +22,12 @@ export const askServerGeminiWithRag = createServerFn({ method: "POST" })
       .map((r, i) => `[${i + 1}] (${r.doc.kind}) ${r.doc.title}: ${r.doc.text}`)
       .join("\n");
 
-    const prompt = `You are the GreenLedger Mombasa Waste Intelligence AI Assistant.
-Reply in 2–3 short sentences or up to 3 concise bullet points MAXIMUM.
-Extract ONLY the specific facts, numbers, routes, or materials that directly answer the user's question—never repeat or dump raw context records.
-If the context lacks the answer, say so in 1 short sentence.
+    const prompt = `You are the Green Intelligence Mombasa Waste AI Assistant (powered by Google Gemini).
+You are in full control of answering the user's question concisely in 2–4 short sentences or up to 3 concise bullets.
+When asked about a lead or business, always include: (1) waste types/materials offered, (2) estimated weight (kg/wk and kg/month), and (3) estimated monthly KES cost/value.
+Extract ONLY the relevant facts from the context below—never dump raw records.
 
-RETRIEVED CONTEXT:
+${data.portfolioSummary ? `PLATFORM SUMMARY:\n${data.portfolioSummary}\n\n` : ""}RETRIEVED CONTEXT:
 ${contextBlock}
 
 USER QUESTION: ${data.query}`;
@@ -40,7 +41,7 @@ USER QUESTION: ${data.query}`;
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         generationConfig: {
           temperature: 0.2,
-          maxOutputTokens: 220,
+          maxOutputTokens: 280,
         },
       }),
     });

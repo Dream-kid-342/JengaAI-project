@@ -46,7 +46,7 @@ import type {
 export const Route = createFileRoute("/quotations")({
   head: () => ({
     meta: [
-      { title: "Quotations | GreenLedger" },
+      { title: "Quotations | Green Intelligence" },
       {
         name: "description",
         content:
@@ -215,7 +215,7 @@ function QuotationsPage() {
         <Card className="lg:col-span-7 relative overflow-hidden shadow-xs border-2 border-border print:border print:shadow-none">
           {selectedQuote && (
             <OfficialWatermark
-              label="GREENLEDGER MOMBASA"
+              label="Green Intelligence MOMBASA"
               sublabel={`QUOTATION · ${selectedQuote.status.toUpperCase()}`}
             />
           )}

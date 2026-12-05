@@ -45,7 +45,7 @@ import type { ActivityItem } from "@/types/waste-platform";
 export const Route = createFileRoute("/intelligence/$businessId")({
   head: () => ({
     meta: [
-      { title: "Business Intelligence Profile | GreenLedger" },
+      { title: "Business Intelligence Profile | Green Intelligence" },
       {
         name: "description",
         content:

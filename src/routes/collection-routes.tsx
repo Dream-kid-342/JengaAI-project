@@ -12,7 +12,7 @@ import { usePlatform } from "@/store/platform-context";
 export const Route = createFileRoute("/collection-routes")({
   head: () => ({
     meta: [
-      { title: "Collection Routes | GreenLedger" },
+      { title: "Collection Routes | Green Intelligence" },
       {
         name: "description",
         content:

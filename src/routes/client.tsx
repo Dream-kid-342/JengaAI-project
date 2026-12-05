@@ -4,7 +4,7 @@ import { CustomerPortalView } from "@/components/portal/CustomerPortalView";
 export const Route = createFileRoute("/client")({
   head: () => ({
     meta: [
-      { title: "Customer Portal | GreenLedger Mombasa" },
+      { title: "Customer Portal | Green Intelligence Mombasa" },
       {
         name: "description",
         content:

@@ -1,4 +1,4 @@
-# GreenLedger AI & Models (`src/ai/`)
+# Green Intelligence AI & Models (`src/ai/`)
 
 All AI scoring, waste forecasting, and Retrieval-Augmented Generation (RAG) modules live in this folder:
 

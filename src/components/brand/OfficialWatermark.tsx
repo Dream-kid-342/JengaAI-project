@@ -7,7 +7,7 @@ interface OfficialWatermarkProps {
 }
 
 export function OfficialWatermark({
-  label = "GREENLEDGER MOMBASA",
+  label = "Green Intelligence MOMBASA",
   sublabel = "OFFICIAL STATEMENT",
   className,
 }: OfficialWatermarkProps) {

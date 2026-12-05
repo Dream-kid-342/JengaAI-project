@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bot,
   Database,
@@ -39,9 +39,12 @@ import { askServerGeminiWithRag } from "@/ai/functions/gemini-rag";
 import { usePlatform } from "@/store/platform-context";
 
 export const Route = createFileRoute("/ai")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    q: typeof search.q === "string" ? search.q : "",
+  }),
   head: () => ({
     meta: [
-      { title: "AI Intelligence & RAG | GreenLedger" },
+      { title: "AI Intelligence & RAG | Green Intelligence" },
       {
         name: "description",
         content:
@@ -60,6 +63,8 @@ interface ChatMessage {
 }
 
 function AIIntelligencePage() {
+  const { q: initialQuery } = Route.useSearch();
+  const autoRanRef = useRef<string>("");
   const {
     businesses,
     leads,
@@ -79,7 +84,7 @@ function AIIntelligencePage() {
     {
       role: "assistant",
       content:
-        "Hello! I am the GreenLedger RAG Assistant. I index the entire website, Mombasa collection routes, businesses, leads, customers, quotations, and SaaS plans. Ask me about live truck routes (e.g. 'Where is route MSA-RT-01 moving?'), how the platform works, or waste streams.",
+        "Hello! I am the Green Intelligence RAG Assistant. I index the entire website, Mombasa collection routes, businesses, leads, customers, quotations, and SaaS plans. Ask me about live truck routes (e.g. 'Where is route MSA-RT-01 moving?'), how the platform works, or waste streams.",
       mode: "Gemini + RAG",
     },
   ]);
@@ -115,13 +120,14 @@ function AIIntelligencePage() {
     if (!trimmed || loadingReply) return;
 
     const retrieved = retrieveRelevantDocs(trimmed, knowledgeDocs, 5);
+    const portfolioSummary = `Businesses: ${businesses.length}, Leads: ${leads.length}, Customers: ${customers.length}, Routes: ${routes.map((r) => `${r.code} (${r.fromArea} -> ${r.toArea})`).join(", ")}.`;
     setMessages((prev) => [...prev, { role: "user", content: trimmed }]);
     setChatInput("");
     setLoadingReply(true);
 
     try {
       const res = await askServerGeminiWithRag({
-        data: { query: trimmed, retrieved },
+        data: { query: trimmed, retrieved, portfolioSummary },
       });
       if (res.ok) {
         setMessages((prev) => [
@@ -162,6 +168,13 @@ function AIIntelligencePage() {
       setLoadingReply(false);
     }
   };
+
+  useEffect(() => {
+    if (initialQuery && autoRanRef.current !== initialQuery) {
+      autoRanRef.current = initialQuery;
+      void runRagQuery(initialQuery);
+    }
+  });
 
   return (
     <AppShell
@@ -277,9 +290,9 @@ function AIIntelligencePage() {
               <div className="space-y-2">
                 <div className="flex flex-wrap gap-1.5">
                   {[
+                    "Waste types, weight & KES cost for Nyali Reef?",
                     "Where is route MSA-RT-01 moving?",
                     "Which trucks are in Changamwe?",
-                    "Top organic waste businesses?",
                     "What are the SaaS plans?",
                   ].map((prompt) => (
                     <button

@@ -91,14 +91,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "GreenLedger — AI Business Waste Intelligence" },
+      { title: "Green Intelligence — AI Business Waste Intelligence" },
       {
         name: "description",
         content:
           "Enterprise B2B waste discovery, AI lead scoring, forecasting, and commercial CRM platform.",
       },
-      { name: "author", content: "GreenLedger" },
-      { property: "og:title", content: "GreenLedger — AI Business Waste Intelligence" },
+      { name: "author", content: "Green Intelligence" },
+      { property: "og:title", content: "Green Intelligence — AI Business Waste Intelligence" },
       {
         property: "og:description",
         content:

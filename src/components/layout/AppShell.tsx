@@ -96,7 +96,11 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
     setPortalMode,
   } = usePlatform();
 
-  const isCustomerRoute = pathname.startsWith("/customer") || pathname.startsWith("/client");
+  const isCustomerRoute =
+    pathname === "/customer" ||
+    pathname.startsWith("/customer/") ||
+    pathname === "/client" ||
+    pathname.startsWith("/client/");
   const isSaasAdminRoute = pathname.startsWith("/saas-admin");
   const activeNavItems = isSaasAdminRoute
     ? SAAS_ADMIN_NAV_ITEMS

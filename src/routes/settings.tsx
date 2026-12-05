@@ -20,7 +20,7 @@ import type { PlatformSettings } from "@/types/waste-platform";
 export const Route = createFileRoute("/settings")({
   head: () => ({
     meta: [
-      { title: "Settings | GreenLedger" },
+      { title: "Settings | Green Intelligence" },
       {
         name: "description",
         content:

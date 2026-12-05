@@ -129,7 +129,7 @@ export const INITIAL_SAAS_TENANTS: SaasTenant[] = [
 ];
 
 export const DEFAULT_SETTINGS: PlatformSettings = {
-  companyName: "GreenLedger Kenya — Mombasa",
+  companyName: "Green Intelligence Kenya — Mombasa",
   depotName: "Changamwe MRF & Transfer Hub",
   depotAddress: "Port Reitz Industrial Rd, Changamwe, Mombasa",
   depotLatitude: -4.0435,

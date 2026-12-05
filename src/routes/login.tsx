@@ -51,7 +51,7 @@ export const Route = createFileRoute("/login")({
   }),
   head: () => ({
     meta: [
-      { title: "Sign In & Sign Up | GreenLedger SaaS" },
+      { title: "Sign In & Sign Up | Green Intelligence SaaS" },
       {
         name: "description",
         content: "Sign in or onboard with your Mombasa location and monthly waste volume (kg).",
@@ -305,7 +305,7 @@ function LoginPage() {
                     onClick={() =>
                       signInWithRole(
                         "saas_admin",
-                        "superadmin@greenledger.co.ke",
+                        "superadmin@Green Intelligence.co.ke",
                         "saas-admin-2026",
                       )
                     }

@@ -9,6 +9,7 @@ import {
   Phone,
   Plus,
   Search,
+  Sparkles,
   Table as TableIcon,
   UserCheck,
 } from "lucide-react";
@@ -62,7 +63,7 @@ import type {
 export const Route = createFileRoute("/leads")({
   head: () => ({
     meta: [
-      { title: "Lead Management | GreenLedger" },
+      { title: "Lead Management | Green Intelligence" },
       {
         name: "description",
         content:
@@ -166,7 +167,7 @@ function LeadsPage() {
 
   const handleExport = () => {
     exportToCsv(
-      "greenledger-leads.csv",
+      "Green Intelligence-leads.csv",
       filteredLeads.map((l) => ({
         Business: l.businessName,
         Category: l.category,
@@ -543,6 +544,17 @@ function LeadsPage() {
                     params={{ businessId: selectedLead.businessId }}
                   >
                     View Intelligence Profile
+                  </Link>
+                </Button>
+                <Button asChild size="sm" variant="secondary" className="h-8 text-xs gap-1.5">
+                  <Link
+                    to="/ai"
+                    search={{
+                      q: `What waste types, weight in kg, and estimated monthly KES cost does ${selectedLead.businessName} have?`,
+                    }}
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-primary" />
+                    Ask Gemini AI (Waste &amp; Cost)
                   </Link>
                 </Button>
               </div>

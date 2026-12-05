@@ -29,7 +29,7 @@ import { usePlatform } from "@/store/platform-context";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "GreenLedger Mombasa — B2B Waste Intelligence SaaS" },
+      { title: "Green Intelligence Mombasa — B2B Waste Intelligence SaaS" },
       {
         name: "description",
         content:
@@ -97,7 +97,7 @@ function HomePage() {
               <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
                 Waste collection companies across Mombasa lose fuel guessing where high-volume waste
                 is, while hotels, supermarkets, and factories have zero visibility into pickup
-                schedules. GreenLedger gives every collector a complete discovery, route-tracking,
+                schedules. Green Intelligence gives every collector a complete discovery, route-tracking,
                 and KES billing workspace.
               </p>
 
@@ -152,7 +152,7 @@ function HomePage() {
               The Problem We Solve
             </p>
             <h2 className="mt-1.5 text-2xl font-bold tracking-tight">
-              Why waste collection operators and businesses need GreenLedger
+              Why waste collection operators and businesses need Green Intelligence
             </h2>
           </div>
 
@@ -328,7 +328,7 @@ function HomePage() {
 
       <footer className="border-t border-border bg-background py-6">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-muted-foreground sm:px-6">
-          <span>GreenLedger Kenya · Changamwe MRF &amp; Transfer Hub, Mombasa</span>
+          <span>Green Intelligence Kenya · Changamwe MRF &amp; Transfer Hub, Mombasa</span>
           <span>SaaS Demo Mode · KES Pricing</span>
         </div>
       </footer>

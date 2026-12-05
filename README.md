@@ -1,6 +1,6 @@
-# GreenLedger — AI Business Waste Intelligence Directory
+# Green Intelligence — AI Business Waste Intelligence Directory
 
-GreenLedger is a commercial B2B waste intelligence platform designed for waste collection operators to discover businesses, evaluate waste generation potential, score and manage leads, forecast collection volumes, manage customer agreements, and generate quotations and reports.
+Green Intelligence is a commercial B2B waste intelligence platform designed for waste collection operators to discover businesses, evaluate waste generation potential, score and manage leads, forecast collection volumes, manage customer agreements, and generate quotations and reports.
 
 ## Tech Stack
 
