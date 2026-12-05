@@ -157,6 +157,69 @@ function LoginPage() {
     }
   };
 
+  const quickSignUp = (type: "client" | "customer") => {
+    setSignupType(type);
+    if (type === "client") {
+      const demo = {
+        name: "Pwani Coastal Waste Co.",
+        email: "ops@pwanicoastal.co.ke",
+        phone: "+254 712 480 220",
+        dist: "Nyali",
+        addr: "Links Road, near Nyali Cinemax",
+        kg: 18500,
+        plan: "pro" as SaasPlanId,
+      };
+      setFullName(demo.name);
+      setSignupEmail(demo.email);
+      setSignupPhone(demo.phone);
+      setDistrict(demo.dist);
+      setLocationAddress(demo.addr);
+      setMonthlyWasteKg(String(demo.kg));
+      setPlanId(demo.plan);
+      createSaasTenant({
+        companyName: demo.name,
+        city: `Mombasa · ${demo.dist}`,
+        locationAddress: demo.addr,
+        contactName: demo.name,
+        contactEmail: demo.email,
+        contactPhone: demo.phone,
+        monthlyWasteKg: demo.kg,
+        planId: demo.plan,
+        status: "Active",
+        activeCustomersCount: 0,
+        activeRoutesCount: 1,
+      });
+      setPortalMode("client");
+      navigate({ to: "/dashboard" });
+    } else {
+      const demo = {
+        name: "Reef Bistro Nyali",
+        email: "kitchen@reefbistro.example.ke",
+        phone: "+254 722 615 330",
+        dist: "Nyali",
+        addr: "Cement Silo Rd, Nyali",
+        kg: 1600,
+      };
+      setFullName(demo.name);
+      setSignupEmail(demo.email);
+      setSignupPhone(demo.phone);
+      setDistrict(demo.dist);
+      setLocationAddress(demo.addr);
+      setMonthlyWasteKg(String(demo.kg));
+      onboardCustomer({
+        businessName: demo.name,
+        district: demo.dist,
+        address: demo.addr,
+        contactName: demo.name,
+        contactEmail: demo.email,
+        contactPhone: demo.phone,
+        monthlyWasteKg: demo.kg,
+      });
+      setPortalMode("customer");
+      navigate({ to: "/customer" });
+    }
+  };
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
       <div className="w-full max-w-lg space-y-5">
@@ -430,6 +493,32 @@ function LoginPage() {
                   </Button>
                 </CardContent>
               </form>
+
+              <CardFooter className="flex flex-col gap-3 border-t border-border bg-muted/30 pt-4">
+                <p className="text-[11px] font-medium text-muted-foreground">
+                  Quick Demo Sign-Up (Autofills All Fields &amp; Opens Portal)
+                </p>
+                <div className="grid w-full grid-cols-2 gap-2.5">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-9 text-xs gap-1.5 bg-card"
+                    onClick={() => quickSignUp("client")}
+                  >
+                    <Building2 className="h-3.5 w-3.5 text-primary shrink-0" />
+                    <span>Client (Collector)</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-9 text-xs gap-1.5 bg-card"
+                    onClick={() => quickSignUp("customer")}
+                  >
+                    <User className="h-3.5 w-3.5 text-primary shrink-0" />
+                    <span>Customer</span>
+                  </Button>
+                </div>
+              </CardFooter>
             </Card>
           </TabsContent>
         </Tabs>
